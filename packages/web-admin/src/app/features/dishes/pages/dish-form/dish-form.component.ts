@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core'
+import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
@@ -24,6 +24,9 @@ export class DishFormComponent implements OnInit {
   readonly ingredientStore = inject(IngredientStore)
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
+
+  private readonly nameInput = viewChild.required<ElementRef<HTMLInputElement>>('nameInput')
+  private readonly priceInput = viewChild.required<ElementRef<HTMLInputElement>>('priceInput')
 
   isEditing = false
   dishId: string | null = null
@@ -133,8 +136,21 @@ export class DishFormComponent implements OnInit {
     return errors
   }
 
+  private focusFirstInvalidField(errors: DishFieldErrors): void {
+    const firstInvalid = errors.name ? this.nameInput() : this.priceInput()
+    firstInvalid.nativeElement.focus()
+  }
+
   async onSubmit(): Promise<void> {
+    if (this.loading()) return
     this.error.set(null)
+
+    const errors = this.validate()
+    if (errors.name || errors.price) {
+      this.focusFirstInvalidField(errors)
+      return
+    }
+
     this.loading.set(true)
     try {
       if (this.isEditing && this.dishId) {

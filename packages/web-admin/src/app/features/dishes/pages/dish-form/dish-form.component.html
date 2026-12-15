@@ -16,12 +16,12 @@
     <div class="form-grid">
       <div class="form-group">
         <label for="name">Nombre del plato</label>
-        <input id="name" type="text" class="form-control" [(ngModel)]="form.name" name="name" placeholder="Ensalada César" />
+        <input #nameInput id="name" type="text" class="form-control" [(ngModel)]="form.name" name="name" placeholder="Ensalada César" />
       </div>
 
       <div class="form-group">
         <label for="price">Precio (€)</label>
-        <input id="price" type="number" class="form-control" [(ngModel)]="form.price" name="price" />
+        <input #priceInput id="price" type="number" class="form-control" [(ngModel)]="form.price" name="price" />
       </div>
 
       <div class="form-group">
