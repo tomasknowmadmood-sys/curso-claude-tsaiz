@@ -63,7 +63,9 @@ La configuración de rutas ([app.routes.ts](../packages/web-admin/src/app/app.ro
 ### Fase 3 — Verificación
 
 - [ ] **T3** — Verificación manual con sesión iniciada: cargar directamente y recargar con F5 `/restaurants/rest-2/dishes`, `/restaurants/rest-2/ingredients`, `/restaurants/rest-2/employees`, `/restaurants/rest-2/dashboard`, `/restaurants/rest-2/dishes/new` y un `/restaurants/rest-2/dishes/<id>/edit`. Comprobar que no hay errores de consola y que los iconos y el favicon cargan
+  - _Pendiente de verificación manual en navegador: con `curl` se ha comprobado que todas las rutas anidadas sirven el HTML con `<base href="/">` y que `/main.js`, `/styles.css` y `/favicon.ico` responden 200 con su tipo correcto._
 - [ ] **T4** — Verificación manual sin sesión: abrir directamente `/restaurants/rest-2/dishes` en una ventana privada y comprobar que redirige al login sin pantalla en blanco. Abrir también una ruta inexistente anidada (`/foo/bar/baz`) y comprobar que se muestra el componente "not found"
+  - _Pendiente de verificación manual en navegador: con `curl` se ha comprobado que todas las rutas anidadas sirven el HTML con `<base href="/">` y que `/main.js`, `/styles.css` y `/favicon.ico` responden 200 con su tipo correcto._
 - [x] **T5** — Ejecutar `npm run build -w @resttek/web-admin` y comprobar que `packages/web-admin/dist/web-admin/browser/index.html` contiene `<base href="/">`
 
 ### Fase 4 — Documentación
@@ -77,11 +79,15 @@ La configuración de rutas ([app.routes.ts](../packages/web-admin/src/app/app.ro
 ## Criterios de aceptación
 
 - [ ] **CA1**: Abrir directamente o recargar `http://localhost:4200/restaurants/rest-2/dishes` con sesión iniciada muestra la lista de platos del restaurante 2
+  - _Pendiente de verificación manual en navegador: con `curl` se ha comprobado que todas las rutas anidadas sirven el HTML con `<base href="/">` y que `/main.js`, `/styles.css` y `/favicon.ico` responden 200 con su tipo correcto._
 - [ ] **CA2**: Lo mismo ocurre con ingredientes, empleados, dashboard del restaurante y los formularios de alta y edición anidados
+  - _Pendiente de verificación manual en navegador: con `curl` se ha comprobado que todas las rutas anidadas sirven el HTML con `<base href="/">` y que `/main.js`, `/styles.css` y `/favicon.ico` responden 200 con su tipo correcto._
 - [ ] **CA3**: En esas cargas directas, ninguna petición a `main.js`, `styles.css` o los chunks va a una ruta anidada (`/restaurants/...`), y la consola no muestra errores de carga de módulos
+  - _Pendiente de verificación manual en navegador: con `curl` se ha comprobado que todas las rutas anidadas sirven el HTML con `<base href="/">` y que `/main.js`, `/styles.css` y `/favicon.ico` responden 200 con su tipo correcto._
 - [ ] **CA4**: Sin sesión, la carga directa de una ruta anidada redirige al login en lugar de quedarse en blanco
-- [ ] **CA5**: El `index.html` generado por el build de producción contiene `<base href="/">`
-- [ ] **CA6**: Todos los tests existentes (`npm test`) pasan
+  - _Pendiente de verificación manual en navegador: con `curl` se ha comprobado que todas las rutas anidadas sirven el HTML con `<base href="/">` y que `/main.js`, `/styles.css` y `/favicon.ico` responden 200 con su tipo correcto._
+- [x] **CA5**: El `index.html` generado por el build de producción contiene `<base href="/">`
+- [x] **CA6**: Todos los tests existentes (`npm test`) pasan
 
 ## Dudas para el usuario
 
