@@ -116,7 +116,9 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 
 - [x] **T21** — Eliminar `outline: none` de la regla global `button` y añadir un estilo `:focus-visible` común para `.btn`, `a` y `button` (contorno de 2px con `var(--border-focus)` y `outline-offset: 2px`), con contraste ≥ 3:1 sobre `--bg-card` (styles.css)
 - [x] **T22** — Añadir `:focus-visible` a `.back-link` y `.chip-remove`, de modo que el contorno no quede recortado ni tapado por otros elementos (WCAG 2.4.11) (dish-form.component.css)
-- [ ] **T23** — Comprobar con una herramienta de contraste que el indicador de foco (`#4ade80` sobre `#1a1e2b` y sobre `#22c55e` en el botón primario) alcanza 3:1. Si no, ajustar el `outline-offset` o el color del contorno del botón primario (styles.css)
+- [x] **T23** — Comprobar con una herramienta de contraste que el indicador de foco (`#4ade80` sobre `#1a1e2b` y sobre `#22c55e` en el botón primario) alcanza 3:1. Si no, ajustar el `outline-offset` o el color del contorno del botón primario (styles.css)
+  - Resultado (fórmula de luminancia relativa de WCAG 2.x): `#4ade80` sobre `--bg-card` `#1a1e2b` **9.53:1**, sobre `--bg-primary` **11.07:1** y sobre el chip (`--bg-hover` `#222839`) **8.42:1**. Sobre el verde del botón primario (`#22c55e`) solo da 1.31:1, pero con `outline-offset: 2px` el contorno no toca el botón: queda separado por una franja de `--bg-card`, que es su color adyacente (9.53:1). No hace falta ajustar nada.
+  - Observación fuera de alcance: el rojo de error `#ef4444` sobre `--bg-card` da 4.41:1, un poco por debajo del 4.5:1 que pide el texto pequeño (WCAG 1.4.3). Afecta a los mensajes por campo y a `.alert-error`. Se deja como está porque la paleta queda fuera de alcance (duda 1).
 
 ### Fase 6 — Test de aceptación en verde y verificación manual
 
