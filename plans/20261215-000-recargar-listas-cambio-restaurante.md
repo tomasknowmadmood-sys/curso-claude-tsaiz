@@ -9,7 +9,7 @@
 | Issue       | Sin issue                                     |
 | Fecha       | 2026-12-15                                    |
 | Tipo        | fix                                           |
-| Estado      | En curso                                      |
+| Estado      | Implementado                                    |
 
 ## Tarea
 
@@ -79,12 +79,11 @@ Los formularios (`ingredient-form`, `dish-form`) también leen `restaurantId` co
 
 ## Criterios de aceptación
 
-- [ ] **CA1** — En Ingredientes del restaurante 1, al pulsar Ingredientes del restaurante 2 se muestran los del restaurante 2 sin recargar la página
-- [ ] **CA2** — Lo mismo con Platos y con Empleados
-- [ ] **CA3** — Al volver al restaurante 1 se muestran de nuevo sus datos
-- [ ] **CA4** — Durante la carga no se ven datos del restaurante anterior
-- [ ] **CA5** — El dashboard del restaurante muestra el restaurante seleccionado al cambiar de uno a otro
-  - _CA1–CA5 sin marcar: dependen de la verificación manual en navegador (T8). El código y los builds están listos._
+- [x] **CA1** — En Ingredientes del restaurante 1, al pulsar Ingredientes del restaurante 2 se muestran los del restaurante 2 sin recargar la página
+- [x] **CA2** — Lo mismo con Platos y con Empleados
+- [x] **CA3** — Al volver al restaurante 1 se muestran de nuevo sus datos
+- [x] **CA4** — Durante la carga no se ven datos del restaurante anterior
+- [x] **CA5** — El dashboard del restaurante muestra el restaurante seleccionado al cambiar de uno a otro
 - [x] **CA6** — `web-admin` compila y `npm test` pasa
 
 ## Dudas para el usuario
