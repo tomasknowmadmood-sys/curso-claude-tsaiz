@@ -114,6 +114,12 @@ export class DishFormComponent implements OnInit {
     this.newIngredientQty = 1
   }
 
+  /** Enter in the ingredient controls adds the ingredient instead of submitting the form. */
+  onIngredientEnter(event: Event): void {
+    event.preventDefault()
+    this.addIngredient()
+  }
+
   removeIngredient(ingredientId: string): void {
     this.form.ingredients = this.form.ingredients.filter(i => i.ingredientId !== ingredientId)
   }

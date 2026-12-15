@@ -109,7 +109,7 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 - [x] **T16** — Añadir `<label for="newIngredientId">` y `<label for="newIngredientQty">` visualmente ocultas con una clase utilitaria `.visually-hidden` (styles.css, dish-form.component.html)
 - [x] **T17** — Sustituir el `div` "+" por `<button type="button" class="btn btn-secondary btn-sm" aria-label="Añadir ingrediente" (click)="addIngredient()">` (dish-form.component.html)
 - [x] **T18** — Sustituir el `div.chip-remove` por `<button type="button" class="chip-remove" [attr.aria-label]="'Quitar ' + getIngredientName(ing.ingredientId)">` y marcar la lista de chips con `role="list"` / `role="listitem"` (dish-form.component.html)
-- [ ] **T19** — Capturar `(keydown.enter)` en el selector y en la cantidad de ingrediente: llamar a `addIngredient()` y hacer `preventDefault()` para que no se envíe el formulario (dish-form.component.html, dish-form.component.ts)
+- [x] **T19** — Capturar `(keydown.enter)` en el selector y en la cantidad de ingrediente: llamar a `addIngredient()` y hacer `preventDefault()` para que no se envíe el formulario (dish-form.component.html, dish-form.component.ts)
 - [ ] **T20** — Gestionar el foco: tras añadir, devolverlo al selector de ingrediente. Tras quitar, llevarlo al botón de quitar del chip siguiente o, si no lo hay, al selector. Usar `viewChild`/`viewChildren` y `afterNextRender` o `setTimeout` (dish-form.component.ts)
 
 ### Fase 5 — Foco visible
