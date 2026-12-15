@@ -78,7 +78,7 @@
     </div>
 
     <div class="form-actions">
-      <div class="btn btn-secondary" [routerLink]="listUrl">Cancelar</div>
+      <a [routerLink]="listUrl" class="btn btn-secondary">Cancelar</a>
       <button type="submit" class="btn btn-primary" [disabled]="loading()">
         @if (loading()) {
           Guardando...
