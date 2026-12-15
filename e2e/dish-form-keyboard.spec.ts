@@ -29,20 +29,14 @@ async function retype(page: Page, value: string): Promise<void> {
   if (value) await page.keyboard.type(value)
 }
 
-/** Selects an option of the focused native <select> with the arrow keys. */
-async function chooseWithArrows(page: Page, select: Locator, optionText: string | RegExp): Promise<void> {
-  const options = await select.locator('option').allTextContents()
-  const matches = (text: string) =>
-    typeof optionText === 'string' ? text.trim() === optionText : optionText.test(text)
-  const targetIndex = options.findIndex(matches)
-  expect(targetIndex, `option ${optionText} exists`).toBeGreaterThanOrEqual(0)
-
-  const currentIndex = await select.evaluate(el => (el as HTMLSelectElement).selectedIndex)
-  const key = targetIndex > currentIndex ? 'ArrowDown' : 'ArrowUp'
-  for (let i = 0; i < Math.abs(targetIndex - currentIndex); i++) {
-    await page.keyboard.press(key)
-  }
-  await expect(select.locator('option:checked')).toHaveText(optionText)
+/**
+ * Selects an option of the focused native <select> by typing the start of its text
+ * (type-ahead). Arrow keys open the picker instead of changing the value on macOS.
+ */
+async function chooseOption(page: Page, select: Locator, optionText: string): Promise<void> {
+  await expect(select).toBeFocused()
+  await page.keyboard.type(optionText)
+  await expect(select.locator('option:checked')).toHaveText(new RegExp(`^${optionText}`))
 }
 
 test.describe('Dish form — keyboard only', () => {
@@ -114,7 +108,7 @@ test.describe('Dish form — keyboard only', () => {
 
     // 3) Add two ingredients (Enter in quantity and in the selector) and remove one
     await tabUntilFocused(page, ingredientSelect)
-    await chooseWithArrows(page, ingredientSelect, /^Harina/)
+    await chooseOption(page, ingredientSelect, 'Harina')
     await pressAndExpectFocus(page, 'Tab', quantity)
     await retype(page, '0.5')
     await page.keyboard.press('Enter')
@@ -122,7 +116,7 @@ test.describe('Dish form — keyboard only', () => {
     await expect(ingredientSelect).toBeFocused()
     expect(dishPosts).toHaveLength(0)
 
-    await chooseWithArrows(page, ingredientSelect, /^Levadura/)
+    await chooseOption(page, ingredientSelect, 'Levadura')
     await page.keyboard.press('Enter')
     await expect(chips).toHaveCount(2)
     await expect(ingredientSelect).toBeFocused()
@@ -142,9 +136,9 @@ test.describe('Dish form — keyboard only', () => {
     await pressAndExpectFocus(page, 'Shift+Tab', description)
     await page.keyboard.type('Pizza creada solo con el teclado')
     await pressAndExpectFocus(page, 'Shift+Tab', available)
-    await chooseWithArrows(page, available, 'No')
+    await chooseOption(page, available, 'No')
     await pressAndExpectFocus(page, 'Shift+Tab', category)
-    await chooseWithArrows(page, category, 'Entrante')
+    await chooseOption(page, category, 'Entrante')
     await pressAndExpectFocus(page, 'Shift+Tab', price)
     await retype(page, '12.5')
     await expect(page.locator('#price-error')).toHaveCount(0)
