@@ -102,7 +102,7 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 - [x] **T12** — Añadir al componente un signal `fieldErrors` (`{ name?: string; price?: string }`) y un método privado `validate()` con las mismas reglas que la API: nombre obligatorio (sin contar espacios) y precio mayor que 0. Los mensajes serán "El nombre del plato es obligatorio" y "El precio debe ser mayor que 0" (dish-form.component.ts)
 - [x] **T13** — En `onSubmit()`, llamar a `validate()` antes de la llamada a la API. Si hay errores, no enviar y mover el foco al primer campo con error, usando `viewChild` sobre los inputs (dish-form.component.ts)
 - [x] **T14** — Mostrar bajo "Nombre" y "Precio" un `<p id="name-error" class="field-error">` (o `price-error`) cuando haya error. En el input, enlazar `[attr.aria-invalid]` y `[attr.aria-describedby]` y añadir `required` y `aria-required="true"`. Marcar los campos obligatorios en su etiqueta (dish-form.component.html)
-- [ ] **T15** — Limpiar el error de un campo cuando el usuario lo corrige (`(ngModelChange)`) y dar estilo a `.field-error` y al borde del input inválido, con el color de error de la paleta y un icono o texto, no solo color (WCAG 1.4.1) (dish-form.component.ts, dish-form.component.css)
+- [x] **T15** — Limpiar el error de un campo cuando el usuario lo corrige (`(ngModelChange)`) y dar estilo a `.field-error` y al borde del input inválido, con el color de error de la paleta y un icono o texto, no solo color (WCAG 1.4.1) (dish-form.component.ts, dish-form.component.css)
 
 ### Fase 4 — Ingredientes accesibles por teclado
 

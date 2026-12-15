@@ -136,6 +136,11 @@ export class DishFormComponent implements OnInit {
     return errors
   }
 
+  clearFieldError(field: DishField): void {
+    if (!this.fieldErrors()[field]) return
+    this.fieldErrors.update(({ [field]: _removed, ...rest }) => rest)
+  }
+
   private focusFirstInvalidField(errors: DishFieldErrors): void {
     const firstInvalid = errors.name ? this.nameInput() : this.priceInput()
     firstInvalid.nativeElement.focus()

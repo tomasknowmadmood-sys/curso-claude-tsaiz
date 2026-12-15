@@ -22,6 +22,7 @@
           type="text"
           class="form-control"
           [(ngModel)]="form.name"
+          (ngModelChange)="clearFieldError('name')"
           name="name"
           placeholder="Ensalada César"
           required
@@ -42,6 +43,7 @@
           type="number"
           class="form-control"
           [(ngModel)]="form.price"
+          (ngModelChange)="clearFieldError('price')"
           name="price"
           required
           aria-required="true"
