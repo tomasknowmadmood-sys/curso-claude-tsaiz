@@ -58,7 +58,7 @@ La configuración de rutas ([app.routes.ts](../packages/web-admin/src/app/app.ro
 
 ### Fase 2 — Corrección
 
-- [ ] **T2** — Añadir `<base href="/">` tras la etiqueta `<title>` en `packages/web-admin/src/index.html`, igual que en `web-empleados` y `web-clientes`
+- [x] **T2** — Añadir `<base href="/">` tras la etiqueta `<title>` en `packages/web-admin/src/index.html`, igual que en `web-empleados` y `web-clientes`
 
 ### Fase 3 — Verificación
 
