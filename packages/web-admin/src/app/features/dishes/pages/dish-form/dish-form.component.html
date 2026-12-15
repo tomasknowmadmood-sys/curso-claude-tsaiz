@@ -104,9 +104,9 @@
         </select>
         <label for="newIngredientQty" class="visually-hidden">Cantidad</label>
         <input id="newIngredientQty" type="number" class="form-control qty-input" [(ngModel)]="newIngredientQty" name="newIngredientQty" placeholder="Cant." />
-        <div class="btn btn-secondary btn-sm" (click)="addIngredient()">
+        <button type="button" class="btn btn-secondary btn-sm" aria-label="Añadir ingrediente" (click)="addIngredient()">
           <lucide-icon name="plus" [size]="14" aria-hidden="true"></lucide-icon>
-        </div>
+        </button>
       </div>
     </div>
 
