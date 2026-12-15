@@ -136,7 +136,7 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 ### Fase final — Verificación
 
 - [x] **T29** — Ejecutar `npm run build -w @resttek/web-admin` y comprobar que compila sin errores ni avisos nuevos
-- [ ] **T30** — Ejecutar `npm test` y `npm run e2e` en la raíz y comprobar que toda la batería pasa
+- [x] **T30** — Ejecutar `npm test` y `npm run e2e` en la raíz y comprobar que toda la batería pasa
 
 ## Criterios de aceptación
 
