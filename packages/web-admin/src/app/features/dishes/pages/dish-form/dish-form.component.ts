@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core'
+import { afterNextRender, Component, ElementRef, inject, Injector, OnInit, signal, viewChild, viewChildren } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
@@ -24,9 +24,12 @@ export class DishFormComponent implements OnInit {
   readonly ingredientStore = inject(IngredientStore)
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
+  private readonly injector = inject(Injector)
 
   private readonly nameInput = viewChild.required<ElementRef<HTMLInputElement>>('nameInput')
   private readonly priceInput = viewChild.required<ElementRef<HTMLInputElement>>('priceInput')
+  private readonly ingredientSelect = viewChild.required<ElementRef<HTMLSelectElement>>('ingredientSelect')
+  private readonly chipRemoveButtons = viewChildren<ElementRef<HTMLButtonElement>>('chipRemove')
 
   isEditing = false
   dishId: string | null = null
@@ -112,6 +115,7 @@ export class DishFormComponent implements OnInit {
     ]
     this.newIngredientId = ''
     this.newIngredientQty = 1
+    this.ingredientSelect().nativeElement.focus()
   }
 
   /** Enter in the ingredient controls adds the ingredient instead of submitting the form. */
@@ -121,7 +125,18 @@ export class DishFormComponent implements OnInit {
   }
 
   removeIngredient(ingredientId: string): void {
+    const removedIndex = this.form.ingredients.findIndex(i => i.ingredientId === ingredientId)
     this.form.ingredients = this.form.ingredients.filter(i => i.ingredientId !== ingredientId)
+    this.focusAfterRemoval(removedIndex)
+  }
+
+  /** The removed button no longer exists: move the focus to the next chip or to the selector. */
+  private focusAfterRemoval(removedIndex: number): void {
+    afterNextRender(() => {
+      const nextButton = this.chipRemoveButtons()[removedIndex]
+      const target = nextButton?.nativeElement ?? this.ingredientSelect().nativeElement
+      target.focus()
+    }, { injector: this.injector })
   }
 
   getIngredientName(ingredientId: string): string {

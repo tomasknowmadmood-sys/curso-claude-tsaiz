@@ -87,6 +87,7 @@
             <div class="ingredient-chip" role="listitem">
               <span>{{ getIngredientName(ing.ingredientId) }} — {{ ing.quantity }}</span>
               <button
+                #chipRemove
                 type="button"
                 class="chip-remove"
                 [attr.aria-label]="'Quitar ' + getIngredientName(ing.ingredientId)"
@@ -101,7 +102,7 @@
 
       <div class="add-ingredient-row">
         <label for="newIngredientId" class="visually-hidden">Ingrediente</label>
-        <select id="newIngredientId" class="form-control" [(ngModel)]="newIngredientId" name="newIngredientId" (keydown.enter)="onIngredientEnter($event)">
+        <select #ingredientSelect id="newIngredientId" class="form-control" [(ngModel)]="newIngredientId" name="newIngredientId" (keydown.enter)="onIngredientEnter($event)">
           <option value="">Seleccionar ingrediente</option>
           @for (i of ingredientStore.ingredients(); track i.id) {
             <option [value]="i.id">{{ i.name }} ({{ i.unit }})</option>
