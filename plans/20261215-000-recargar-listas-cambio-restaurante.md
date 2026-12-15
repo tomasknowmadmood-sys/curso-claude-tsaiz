@@ -61,7 +61,7 @@ Los formularios (`ingredient-form`, `dish-form`) también leen `restaurantId` co
 ### Fase 1 — Corrección en los componentes
 
 - [x] **T1** — En `IngredientListComponent`, sustituir la lectura por `snapshot` por una suscripción reactiva a `route.parent.paramMap` (`takeUntilDestroyed` o `toSignal` + `effect`) que actualice `restaurantId` y llame a `loadByRestaurant` en cada cambio (`ingredient-list.component.ts`)
-- [ ] **T2** — Aplicar el mismo cambio en `DishListComponent` (`dish-list.component.ts`)
+- [x] **T2** — Aplicar el mismo cambio en `DishListComponent` (`dish-list.component.ts`)
 - [ ] **T3** — Aplicar el mismo cambio en `EmployeeListComponent`, tras revisar su store (`employee-list.component.ts`)
 - [ ] **T4** — Aplicar el mismo cambio en `RestaurantDashboardComponent` (`restaurant-dashboard.component.ts`)
 
