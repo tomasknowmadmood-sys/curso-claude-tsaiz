@@ -8,6 +8,9 @@ import { DishService } from '../../services/dish.service'
 import { IngredientStore } from '../../../ingredients/store/ingredient.store'
 import type { CreateDishDto, DishCategory } from '../../models/dish.model'
 
+type DishField = 'name' | 'price'
+type DishFieldErrors = Partial<Record<DishField, string>>
+
 @Component({
   selector: 'app-dish-form',
   standalone: true,
@@ -27,6 +30,7 @@ export class DishFormComponent implements OnInit {
   restaurantId: string = ''
   loading = signal(false)
   error = signal<string | null>(null)
+  fieldErrors = signal<DishFieldErrors>({})
 
   categories: DishCategory[] = ['entrante', 'principal', 'postre', 'bebida']
 
@@ -114,6 +118,19 @@ export class DishFormComponent implements OnInit {
   getIngredientName(ingredientId: string): string {
     const ingredient = this.ingredientStore.ingredients().find(i => i.id === ingredientId)
     return ingredient ? `${ingredient.name} (${ingredient.unit})` : ingredientId
+  }
+
+  /** Same rules as the API (dish.service.ts): name required and price greater than 0. */
+  private validate(): DishFieldErrors {
+    const errors: DishFieldErrors = {}
+    if (!this.form.name?.trim()) {
+      errors.name = 'El nombre del plato es obligatorio'
+    }
+    if (!(Number(this.form.price) > 0)) {
+      errors.price = 'El precio debe ser mayor que 0'
+    }
+    this.fieldErrors.set(errors)
+    return errors
   }
 
   async onSubmit(): Promise<void> {
