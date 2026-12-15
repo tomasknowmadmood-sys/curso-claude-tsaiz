@@ -42,7 +42,7 @@ textarea.form-control {
   border-top: 1px solid var(--border-color);
 }
 
-.ingredients-section h3 {
+.ingredients-section h2 {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
@@ -111,25 +111,6 @@ select.form-control {
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 32px;
-}
-
-.fake-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.fake-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.fake-subtitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 14px;
 }
 
 .btn, .chip-remove {
