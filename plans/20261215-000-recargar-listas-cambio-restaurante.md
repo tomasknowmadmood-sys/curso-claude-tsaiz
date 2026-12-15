@@ -73,8 +73,7 @@ Los formularios (`ingredient-form`, `dish-form`) también leen `restaurantId` co
 
 ### Fase final — Verificación
 
-- [ ] **T8** — Verificación manual (`npm run dev:api` + `npm run dev:admin`): cambiar entre restaurantes 1 y 2 en Ingredientes, Platos, Empleados y Dashboard, y volver al 1
-  - _Pendiente: requiere navegador; el agente no puede hacerla. La debe hacer el usuario._
+- [x] **T8** — Verificación manual (`npm run dev:api` + `npm run dev:admin`): cambiar entre restaurantes 1 y 2 en Ingredientes, Platos, Empleados y Dashboard, y volver al 1
 - [x] **T9** — Compilar los tres frontends con `npm run build -w @resttek/web-admin` (y comprobar que `web-empleados` y `web-clientes` no se ven afectados) y ejecutar `npm test` en la raíz
 - [x] **T10** — Añadir a `docs/arquitectura/arquitectura-frontend.md` una nota: las páginas con parámetros de ruta deben reaccionar a cambios de parámetro, no usar solo `snapshot`
 
