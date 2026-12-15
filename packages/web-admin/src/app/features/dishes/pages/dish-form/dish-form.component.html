@@ -15,13 +15,42 @@
   <form (ngSubmit)="onSubmit()" class="card form-card" novalidate>
     <div class="form-grid">
       <div class="form-group">
-        <label for="name">Nombre del plato</label>
-        <input #nameInput id="name" type="text" class="form-control" [(ngModel)]="form.name" name="name" placeholder="Ensalada César" />
+        <label for="name">Nombre del plato <span class="required-mark" aria-hidden="true">*</span></label>
+        <input
+          #nameInput
+          id="name"
+          type="text"
+          class="form-control"
+          [(ngModel)]="form.name"
+          name="name"
+          placeholder="Ensalada César"
+          required
+          aria-required="true"
+          [attr.aria-invalid]="fieldErrors().name ? 'true' : null"
+          [attr.aria-describedby]="fieldErrors().name ? 'name-error' : null"
+        />
+        @if (fieldErrors().name) {
+          <p id="name-error" class="field-error">{{ fieldErrors().name }}</p>
+        }
       </div>
 
       <div class="form-group">
-        <label for="price">Precio (€)</label>
-        <input #priceInput id="price" type="number" class="form-control" [(ngModel)]="form.price" name="price" />
+        <label for="price">Precio (€) <span class="required-mark" aria-hidden="true">*</span></label>
+        <input
+          #priceInput
+          id="price"
+          type="number"
+          class="form-control"
+          [(ngModel)]="form.price"
+          name="price"
+          required
+          aria-required="true"
+          [attr.aria-invalid]="fieldErrors().price ? 'true' : null"
+          [attr.aria-describedby]="fieldErrors().price ? 'price-error' : null"
+        />
+        @if (fieldErrors().price) {
+          <p id="price-error" class="field-error">{{ fieldErrors().price }}</p>
+        }
       </div>
 
       <div class="form-group">
