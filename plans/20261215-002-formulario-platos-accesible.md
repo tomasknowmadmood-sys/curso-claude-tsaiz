@@ -94,7 +94,7 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 - [x] **T7** — Envolver el contenido de la tarjeta en `<form (ngSubmit)="onSubmit()" class="card form-card" novalidate>` y sustituir el `div` "Guardar" por `<button type="submit" class="btn btn-primary" [disabled]="loading()">` (dish-form.component.html)
 - [x] **T8** — Sustituir el `div` "Cancelar" por `<a [routerLink]="listUrl" class="btn btn-secondary">` (dish-form.component.html)
 - [x] **T9** — Sustituir los `div.fake-label` por `<label for="...">` y añadir `id` a cada control (`name`, `price`, `category`, `available`, `description`). Usar `<h1>` para el título y `<h2>` para "Ingredientes del plato", y retocar el CSS para que no cambie el aspecto (dish-form.component.html, dish-form.component.css)
-- [ ] **T10** — Añadir al enlace de volver `aria-label="Volver al listado de platos"` y `aria-hidden="true"` a todos los `lucide-icon` decorativos del formulario (dish-form.component.html)
+- [x] **T10** — Añadir al enlace de volver `aria-label="Volver al listado de platos"` y `aria-hidden="true"` a todos los `lucide-icon` decorativos del formulario (dish-form.component.html)
 - [ ] **T11** — Añadir `role="alert"` al contenedor del error de la API (dish-form.component.html)
 
 ### Fase 3 — Validación por campo accesible
