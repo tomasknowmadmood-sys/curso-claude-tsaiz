@@ -131,7 +131,7 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 ### Fase 7 — Documentación
 
 - [x] **T27** — Añadir a `docs/arquitectura/arquitectura-frontend.md` una sección breve "Accesibilidad de formularios": `<form>` con `ngSubmit`, `label for`, `button` nativos, `aria-label` en botones de solo icono, errores por campo con `aria-invalid` y `aria-describedby`, `.visually-hidden` y `:focus-visible`
-- [ ] **T28** — Documentar en `README.md` el comando `npm run e2e` (requiere haber hecho el seed y `npx playwright install chromium`) (README.md)
+- [x] **T28** — Documentar en `README.md` el comando `npm run e2e` (requiere haber hecho el seed y `npx playwright install chromium`) (README.md)
 
 ### Fase final — Verificación
 
