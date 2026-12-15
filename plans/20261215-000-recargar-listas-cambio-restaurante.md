@@ -67,7 +67,7 @@ Los formularios (`ingredient-form`, `dish-form`) también leen `restaurantId` co
 
 ### Fase 2 — Robustez de los stores
 
-- [ ] **T5** — En `IngredientStore.loadByRestaurant`, vaciar la lista al empezar y descartar la respuesta si `_currentRestaurantId` ya no coincide (`ingredient.store.ts`)
+- [x] **T5** — En `IngredientStore.loadByRestaurant`, vaciar la lista al empezar y descartar la respuesta si `_currentRestaurantId` ya no coincide (`ingredient.store.ts`)
 - [ ] **T6** — Hacer lo mismo en `DishStore`, añadiendo `_currentRestaurantId` (`dish.store.ts`)
 - [ ] **T7** — Hacer lo mismo en el store de empleados si procede (`features/employees/store/`)
 
