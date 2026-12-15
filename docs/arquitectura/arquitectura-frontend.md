@@ -312,6 +312,25 @@ El lazy loading **no es universal**: `web-clientes` carga `LoginComponent` y `Re
 
 `web-clientes` tampoco define ruta comodín `**`, así que una URL desconocida no muestra un "no encontrado".
 
+### Parámetros de ruta: reaccionar a sus cambios
+
+Cuando solo cambia un parámetro de la ruta (p. ej. de `restaurants/1/ingredients` a `restaurants/2/ingredients`), Angular **reutiliza la instancia del componente** y `ngOnInit` no se vuelve a ejecutar. Por eso las páginas con parámetros de ruta **no deben leerlos solo con `snapshot`**: deben suscribirse a `paramMap` (de `route` o, si el parámetro está en la ruta padre, de `route.parent`) y recargar en cada cambio:
+
+```typescript
+private readonly destroyRef = inject(DestroyRef)
+
+ngOnInit(): void {
+  this.route.parent?.paramMap
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(params => {
+      this.restaurantId = params.get('restaurantId') ?? ''
+      if (this.restaurantId) this.store.loadByRestaurant(this.restaurantId)
+    })
+}
+```
+
+Los stores que cargan por restaurante vacían la lista al empezar y descartan las respuestas que llegan cuando el restaurante actual ya es otro, para no mostrar datos obsoletos.
+
 ### Filtrado por Rol (web-empleados)
 
 El filtrado por rol se resuelve **de navegación** mediante `computed()` en el `ShellComponent`, que decide qué enlaces se pintan en el menú:

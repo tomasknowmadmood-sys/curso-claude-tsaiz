@@ -9,7 +9,7 @@
 | Issue       | Sin issue                                     |
 | Fecha       | 2026-12-15                                    |
 | Tipo        | fix                                           |
-| Estado      | Borrador                                      |
+| Estado      | En curso                                      |
 
 ## Tarea
 
@@ -60,22 +60,23 @@ Los formularios (`ingredient-form`, `dish-form`) también leen `restaurantId` co
 
 ### Fase 1 — Corrección en los componentes
 
-- [ ] **T1** — En `IngredientListComponent`, sustituir la lectura por `snapshot` por una suscripción reactiva a `route.parent.paramMap` (`takeUntilDestroyed` o `toSignal` + `effect`) que actualice `restaurantId` y llame a `loadByRestaurant` en cada cambio (`ingredient-list.component.ts`)
-- [ ] **T2** — Aplicar el mismo cambio en `DishListComponent` (`dish-list.component.ts`)
-- [ ] **T3** — Aplicar el mismo cambio en `EmployeeListComponent`, tras revisar su store (`employee-list.component.ts`)
-- [ ] **T4** — Aplicar el mismo cambio en `RestaurantDashboardComponent` (`restaurant-dashboard.component.ts`)
+- [x] **T1** — En `IngredientListComponent`, sustituir la lectura por `snapshot` por una suscripción reactiva a `route.parent.paramMap` (`takeUntilDestroyed` o `toSignal` + `effect`) que actualice `restaurantId` y llame a `loadByRestaurant` en cada cambio (`ingredient-list.component.ts`)
+- [x] **T2** — Aplicar el mismo cambio en `DishListComponent` (`dish-list.component.ts`)
+- [x] **T3** — Aplicar el mismo cambio en `EmployeeListComponent`, tras revisar su store (`employee-list.component.ts`)
+- [x] **T4** — Aplicar el mismo cambio en `RestaurantDashboardComponent` (`restaurant-dashboard.component.ts`)
 
 ### Fase 2 — Robustez de los stores
 
-- [ ] **T5** — En `IngredientStore.loadByRestaurant`, vaciar la lista al empezar y descartar la respuesta si `_currentRestaurantId` ya no coincide (`ingredient.store.ts`)
-- [ ] **T6** — Hacer lo mismo en `DishStore`, añadiendo `_currentRestaurantId` (`dish.store.ts`)
-- [ ] **T7** — Hacer lo mismo en el store de empleados si procede (`features/employees/store/`)
+- [x] **T5** — En `IngredientStore.loadByRestaurant`, vaciar la lista al empezar y descartar la respuesta si `_currentRestaurantId` ya no coincide (`ingredient.store.ts`)
+- [x] **T6** — Hacer lo mismo en `DishStore`, añadiendo `_currentRestaurantId` (`dish.store.ts`)
+- [x] **T7** — Hacer lo mismo en el store de empleados si procede (`features/employees/store/`)
 
 ### Fase final — Verificación
 
 - [ ] **T8** — Verificación manual (`npm run dev:api` + `npm run dev:admin`): cambiar entre restaurantes 1 y 2 en Ingredientes, Platos, Empleados y Dashboard, y volver al 1
-- [ ] **T9** — Compilar los tres frontends con `npm run build -w @resttek/web-admin` (y comprobar que `web-empleados` y `web-clientes` no se ven afectados) y ejecutar `npm test` en la raíz
-- [ ] **T10** — Añadir a `docs/arquitectura/arquitectura-frontend.md` una nota: las páginas con parámetros de ruta deben reaccionar a cambios de parámetro, no usar solo `snapshot`
+  - _Pendiente: requiere navegador; el agente no puede hacerla. La debe hacer el usuario._
+- [x] **T9** — Compilar los tres frontends con `npm run build -w @resttek/web-admin` (y comprobar que `web-empleados` y `web-clientes` no se ven afectados) y ejecutar `npm test` en la raíz
+- [x] **T10** — Añadir a `docs/arquitectura/arquitectura-frontend.md` una nota: las páginas con parámetros de ruta deben reaccionar a cambios de parámetro, no usar solo `snapshot`
 
 ## Criterios de aceptación
 
@@ -84,7 +85,8 @@ Los formularios (`ingredient-form`, `dish-form`) también leen `restaurantId` co
 - [ ] **CA3** — Al volver al restaurante 1 se muestran de nuevo sus datos
 - [ ] **CA4** — Durante la carga no se ven datos del restaurante anterior
 - [ ] **CA5** — El dashboard del restaurante muestra el restaurante seleccionado al cambiar de uno a otro
-- [ ] **CA6** — `web-admin` compila y `npm test` pasa
+  - _CA1–CA5 sin marcar: dependen de la verificación manual en navegador (T8). El código y los builds están listos._
+- [x] **CA6** — `web-admin` compila y `npm test` pasa
 
 ## Dudas para el usuario
 
