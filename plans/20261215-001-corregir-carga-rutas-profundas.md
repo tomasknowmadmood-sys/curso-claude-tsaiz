@@ -64,7 +64,7 @@ La configuración de rutas ([app.routes.ts](../packages/web-admin/src/app/app.ro
 
 - [ ] **T3** — Verificación manual con sesión iniciada: cargar directamente y recargar con F5 `/restaurants/rest-2/dishes`, `/restaurants/rest-2/ingredients`, `/restaurants/rest-2/employees`, `/restaurants/rest-2/dashboard`, `/restaurants/rest-2/dishes/new` y un `/restaurants/rest-2/dishes/<id>/edit`. Comprobar que no hay errores de consola y que los iconos y el favicon cargan
 - [ ] **T4** — Verificación manual sin sesión: abrir directamente `/restaurants/rest-2/dishes` en una ventana privada y comprobar que redirige al login sin pantalla en blanco. Abrir también una ruta inexistente anidada (`/foo/bar/baz`) y comprobar que se muestra el componente "not found"
-- [ ] **T5** — Ejecutar `npm run build -w @resttek/web-admin` y comprobar que `packages/web-admin/dist/web-admin/browser/index.html` contiene `<base href="/">`
+- [x] **T5** — Ejecutar `npm run build -w @resttek/web-admin` y comprobar que `packages/web-admin/dist/web-admin/browser/index.html` contiene `<base href="/">`
 
 ### Fase 4 — Documentación
 
