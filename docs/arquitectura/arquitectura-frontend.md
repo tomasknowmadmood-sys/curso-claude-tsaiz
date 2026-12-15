@@ -331,6 +331,10 @@ ngOnInit(): void {
 
 Los stores que cargan por restaurante vacían la lista al empezar y descartan las respuestas que llegan cuando el restaurante actual ya es otro, para no mostrar datos obsoletos.
 
+### URLs profundas: `<base href="/">` obligatorio
+
+Las tres apps deben declarar `<base href="/">` en el `<head>` de su `src/index.html`. Angular inyecta `main.js` y `styles.css` con rutas relativas. Sin esa etiqueta, al entrar directamente (o recargar) en una URL de varios segmentos como `/restaurants/rest-2/dishes`, el navegador los pide como `/restaurants/rest-2/main.js`. El servidor responde con HTML, Angular no arranca y la página se queda en blanco. Las rutas de un solo segmento (`/dashboard`) funcionan aunque falte la etiqueta, así que el fallo pasa desapercibido si se navega desde dentro de la app.
+
 ### Filtrado por Rol (web-empleados)
 
 El filtrado por rol se resuelve **de navegación** mediante `computed()` en el `ShellComponent`, que decide qué enlaces se pintan en el menú:
