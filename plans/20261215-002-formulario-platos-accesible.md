@@ -86,7 +86,8 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 - [x] **T3** — Crear el helper de login por teclado: ir a `/login`, escribir el email y la contraseña de `admin@resttek.com` con `page.keyboard` y enviar con Enter (e2e/helpers/login.ts)
 - [x] **T4** — Escribir el test `dish-form-keyboard.spec.ts`, que solo usa `page.keyboard` (Tab, Mayús+Tab, Enter, Espacio, flechas y escritura) dentro del formulario. Pasos: 1) abrir `/restaurants/rest-2/dishes/new` y recorrer todos los campos con Tab, comprobando en cada paso el elemento enfocado (`toBeFocused`); 2) enviar el formulario vacío y comprobar los mensajes de error, `aria-invalid="true"` y el foco en "Nombre"; 3) añadir dos ingredientes y quitar uno, comprobando el foco; 4) rellenar todos los campos y guardar; 5) comprobar que el plato aparece en el listado. Usar un nombre único con marca de tiempo (e2e/dish-form-keyboard.spec.ts)
 - [x] **T5** — En el `afterEach` del test, cerrar el contexto y copiar el vídeo con `page.video().saveAs('plans/criterio-aceptacion.webm')` (e2e/dish-form-keyboard.spec.ts)
-- [ ] **T6** — Ejecutar `npm run seed` y `npm run e2e` y comprobar que el test **falla** (rojo) porque "Guardar" no es alcanzable con Tab. Anotar en el plan dónde falla.
+- [x] **T6** — Ejecutar `npm run seed` y `npm run e2e` y comprobar que el test **falla** (rojo) porque "Guardar" no es alcanzable con Tab. Anotar en el plan dónde falla.
+  - Resultado (rojo): el test falla en la primera comprobación semántica, `getByRole('heading', { level: 1, name: 'Nuevo plato' })` → *element(s) not found*, porque el título es un `div.fake-title`. Es el primer síntoma del mismo problema: el formulario no usa elementos nativos. Tras él fallarían el enlace de volver sin nombre accesible, los campos sin `label` y "Guardar", que es un `div` y no se puede alcanzar con Tab.
 
 ### Fase 2 — Estructura semántica del formulario
 
