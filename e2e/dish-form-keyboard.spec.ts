@@ -22,6 +22,17 @@ async function pressAndExpectFocus(page: Page, key: string, target: Locator): Pr
   await expect(target).toBeFocused()
 }
 
+/** Checks that the focused button or link shows a visible focus outline (WCAG 2.4.7). */
+async function expectVisibleFocusRing(target: Locator): Promise<void> {
+  await expect(target).toBeFocused()
+  const outline = await target.evaluate(el => {
+    const style = getComputedStyle(el)
+    return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) }
+  })
+  expect(outline.style, 'focus outline style').not.toBe('none')
+  expect(outline.width, 'focus outline width').toBeGreaterThanOrEqual(2)
+}
+
 /** Replaces the value of the focused text or number input using only the keyboard. */
 async function retype(page: Page, value: string): Promise<void> {
   await page.keyboard.press('ControlOrMeta+A')
@@ -82,8 +93,11 @@ test.describe('Dish form — keyboard only', () => {
     // 1) Tab order: back → fields → ingredient controls → cancel → save, and back with Shift+Tab
     await tabUntilFocused(page, back)
     const tabOrder = [name, price, category, available, description, ingredientSelect, quantity, addIngredient, cancel, save]
+    await expectVisibleFocusRing(back)
+    const actionControls = [addIngredient, cancel, save]
     for (const target of tabOrder) {
       await pressAndExpectFocus(page, 'Tab', target)
+      if (actionControls.includes(target)) await expectVisibleFocusRing(target)
     }
     for (const target of [...tabOrder].reverse().slice(1)) {
       await pressAndExpectFocus(page, 'Shift+Tab', target)
@@ -124,7 +138,9 @@ test.describe('Dish form — keyboard only', () => {
     const removeHarina = page.getByRole('button', { name: /^Quitar Harina/ })
     const removeLevadura = page.getByRole('button', { name: /^Quitar Levadura/ })
     await pressAndExpectFocus(page, 'Shift+Tab', removeLevadura)
+    await expectVisibleFocusRing(removeLevadura)
     await pressAndExpectFocus(page, 'Shift+Tab', removeHarina)
+    await expectVisibleFocusRing(removeHarina)
     await page.keyboard.press('Enter')
     await expect(chips).toHaveCount(1)
     await expect(chips.first()).toContainText('Levadura')

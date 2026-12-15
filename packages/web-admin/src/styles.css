@@ -55,8 +55,15 @@ button {
   font-family: inherit;
   cursor: pointer;
   border: none;
-  outline: none;
   font-size: inherit;
+}
+
+/* Visible focus for keyboard users only (WCAG 2.4.7); mouse clicks do not show it */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 input, select, textarea {
