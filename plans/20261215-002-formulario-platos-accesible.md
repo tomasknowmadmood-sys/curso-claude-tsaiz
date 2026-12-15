@@ -140,17 +140,28 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 
 ## Criterios de aceptación
 
-- [ ] **CA1** - Grabar un video con playwright en el que se ve como se utiliza el formulario, solo usando el teclado. Se tiene que mostrar, como navega por los campos, como envia el formulario sin rellenar los campos para que se muestren los errores, luego añade un par de ingredientes y elimina uno, y finalmente rellena todos los campos, crea el plato y vemos el plato creado. El video se guardara en plans/criterio-aceptacion.webm
-- [ ] **CA2** — Solo con el teclado se puede crear un plato nuevo (nombre, precio, categoría, disponibilidad, descripción y al menos un ingrediente) y guardarlo; el plato aparece en el listado.
-- [ ] **CA3** — Solo con el teclado se puede editar un plato existente, incluido quitar un ingrediente, y guardar los cambios.
-- [ ] **CA4** — Con Tab, el orden del foco es: volver → nombre → precio → categoría → disponible → descripción → quitar de cada chip → selector de ingrediente → cantidad → añadir → cancelar → guardar. Mayús+Tab lo recorre a la inversa y no hay trampas de foco.
-- [ ] **CA5** — Todo elemento enfocable del formulario muestra un indicador de foco visible, con contraste ≥ 3:1 respecto al fondo, que no queda tapado por otro contenido.
-- [ ] **CA6** — Enter en un campo de texto o número de los datos del plato envía el formulario. Enter en el selector o en la cantidad de ingrediente añade el ingrediente sin enviar el formulario.
-- [ ] **CA7** — Tras añadir o quitar un ingrediente, el foco queda en un elemento lógico (selector o chip siguiente), nunca en `<body>`.
+- [x] **CA1** - Grabar un video con playwright en el que se ve como se utiliza el formulario, solo usando el teclado. Se tiene que mostrar, como navega por los campos, como envia el formulario sin rellenar los campos para que se muestren los errores, luego añade un par de ingredientes y elimina uno, y finalmente rellena todos los campos, crea el plato y vemos el plato creado. El video se guardara en plans/criterio-aceptacion.webm
+  - Validado: `e2e/dish-form-keyboard.spec.ts` graba `plans/criterio-aceptacion.webm` (~25 s). Revisado fotograma a fotograma: recorrido con Tab, errores al enviar vacío, dos ingredientes añadidos y uno quitado, y el plato creado en el listado.
+- [x] **CA2** — Solo con el teclado se puede crear un plato nuevo (nombre, precio, categoría, disponibilidad, descripción y al menos un ingrediente) y guardarlo; el plato aparece en el listado.
+  - Validado con `e2e/dish-form-keyboard.spec.ts` (pasos 4 y 5).
+- [x] **CA3** — Solo con el teclado se puede editar un plato existente, incluido quitar un ingrediente, y guardar los cambios.
+  - Validado con `e2e/dish-form-a11y.spec.ts` ("edit mode with the keyboard"): cambia el precio, quita un ingrediente con Espacio, añade otro con Enter, guarda con Enter y lo comprueba en la API.
+- [x] **CA4** — Con Tab, el orden del foco es: volver → nombre → precio → categoría → disponible → descripción → quitar de cada chip → selector de ingrediente → cantidad → añadir → cancelar → guardar. Mayús+Tab lo recorre a la inversa y no hay trampas de foco.
+  - Validado con `e2e/dish-form-keyboard.spec.ts`: recorrido completo con Tab y a la inversa con Mayús+Tab, sin trampas de foco. Los botones de quitar de los chips quedan entre la descripción y el selector (pasos 3 y 4).
+- [x] **CA5** — Todo elemento enfocable del formulario muestra un indicador de foco visible, con contraste ≥ 3:1 respecto al fondo, que no queda tapado por otro contenido.
+  - Validado: el e2e comprueba un contorno de 2px en volver, añadir, quitar, cancelar y guardar. Contraste de 9.53:1 sobre `--bg-card` y 8.42:1 sobre el chip (ver T23). En el vídeo se ve el anillo completo, sin recortes.
+- [x] **CA6** — Enter en un campo de texto o número de los datos del plato envía el formulario. Enter en el selector o en la cantidad de ingrediente añade el ingrediente sin enviar el formulario.
+  - Validado con `e2e/dish-form-keyboard.spec.ts`: Enter en "Nombre" envía. Enter en la cantidad y en el selector añade el ingrediente sin hacer ningún POST.
+- [x] **CA7** — Tras añadir o quitar un ingrediente, el foco queda en un elemento lógico (selector o chip siguiente), nunca en `<body>`.
+  - Validado: tras añadir, el foco queda en el selector; tras quitar, en el botón de quitar del chip siguiente (e2e de creación y de edición).
 - [ ] **CA8** — Un lector de pantalla (VoiceOver) anuncia cada campo con su etiqueta, los botones de solo icono con su nombre ("Añadir ingrediente", "Quitar <ingrediente>", "Volver al listado de platos"), los errores por campo y el mensaje de error de la API al aparecer.
-- [ ] **CA9** — El aspecto visual del formulario con ratón no cambia de forma apreciable respecto al actual, salvo el indicador de foco y los mensajes de error.
-- [ ] **CA10** — `npm run build -w @resttek/web-admin` compila sin errores y todos los tests (`npm test` y `npm run e2e`) pasan.
-- [ ] **CA11** — Al enviar el formulario con el nombre vacío y el precio a 0, no se hace ninguna petición a la API. Bajo cada uno de esos campos aparece su mensaje de error, los inputs tienen `aria-invalid="true"` y `aria-describedby` apuntando al mensaje, y el foco va al campo "Nombre". Al corregir un campo, su error desaparece.
+  - Sin marcar: pendiente de verificación manual con VoiceOver. Comprobado de forma automática en el árbol de accesibilidad de Chromium (`e2e/dish-form-a11y.spec.ts`): etiquetas, "obligatorio" (`aria-required`), los nombres de los botones de solo icono, los errores por campo como descripción accesible y el error de la API con `role="alert"`.
+- [x] **CA9** — El aspecto visual del formulario con ratón no cambia de forma apreciable respecto al actual, salvo el indicador de foco y los mensajes de error.
+  - Validado comparando capturas de `development` y de la rama con un ingrediente añadido. Solo cambian el asterisco de obligatorio, el foco tras añadir y la altura del chip (unos 4px menos).
+- [x] **CA10** — `npm run build -w @resttek/web-admin` compila sin errores y todos los tests (`npm test` y `npm run e2e`) pasan.
+  - Validado: el build compila sin errores ni avisos, y pasan `npm test` (66) y `npm run e2e` (5).
+- [x] **CA11** — Al enviar el formulario con el nombre vacío y el precio a 0, no se hace ninguna petición a la API. Bajo cada uno de esos campos aparece su mensaje de error, los inputs tienen `aria-invalid="true"` y `aria-describedby` apuntando al mensaje, y el foco va al campo "Nombre". Al corregir un campo, su error desaparece.
+  - Validado con `e2e/dish-form-keyboard.spec.ts` (paso 2): ningún POST, errores bajo nombre y precio, `aria-invalid="true"`, `aria-describedby` apuntando a `name-error` y `price-error`, foco en "Nombre", y los errores desaparecen al corregir los campos (paso 4).
 
 ## Dudas para el usuario
 
