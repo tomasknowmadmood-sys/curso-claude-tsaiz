@@ -72,7 +72,7 @@ La configuración de rutas ([app.routes.ts](../packages/web-admin/src/app/app.ro
 
 ### Fase final — Verificación
 
-- [ ] **T7** — Ejecutar `npm test` en la raíz y comprobar que toda la batería pasa
+- [x] **T7** — Ejecutar `npm test` en la raíz y comprobar que toda la batería pasa
 
 ## Criterios de aceptación
 
