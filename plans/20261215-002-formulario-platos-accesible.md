@@ -115,7 +115,7 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 ### Fase 5 — Foco visible
 
 - [x] **T21** — Eliminar `outline: none` de la regla global `button` y añadir un estilo `:focus-visible` común para `.btn`, `a` y `button` (contorno de 2px con `var(--border-focus)` y `outline-offset: 2px`), con contraste ≥ 3:1 sobre `--bg-card` (styles.css)
-- [ ] **T22** — Añadir `:focus-visible` a `.back-link` y `.chip-remove`, de modo que el contorno no quede recortado ni tapado por otros elementos (WCAG 2.4.11) (dish-form.component.css)
+- [x] **T22** — Añadir `:focus-visible` a `.back-link` y `.chip-remove`, de modo que el contorno no quede recortado ni tapado por otros elementos (WCAG 2.4.11) (dish-form.component.css)
 - [ ] **T23** — Comprobar con una herramienta de contraste que el indicador de foco (`#4ade80` sobre `#1a1e2b` y sobre `#22c55e` en el botón primario) alcanza 3:1. Si no, ajustar el `outline-offset` o el color del contorno del botón primario (styles.css)
 
 ### Fase 6 — Test de aceptación en verde y verificación manual

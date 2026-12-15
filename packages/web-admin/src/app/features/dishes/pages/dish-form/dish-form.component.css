@@ -17,6 +17,11 @@
   background: var(--bg-hover);
 }
 
+.back-link:focus-visible {
+  color: var(--text-primary);
+  outline-offset: 2px;
+}
+
 .form-card {
   max-width: 700px;
 }
@@ -103,6 +108,12 @@ textarea.form-control {
 .chip-remove:hover {
   color: var(--red);
   background: var(--red-glow);
+}
+
+/* Smaller offset so the ring fits inside the chip padding and is never clipped (WCAG 2.4.11) */
+.chip-remove:focus-visible {
+  color: var(--text-primary);
+  outline-offset: 1px;
 }
 
 .add-ingredient-row {
