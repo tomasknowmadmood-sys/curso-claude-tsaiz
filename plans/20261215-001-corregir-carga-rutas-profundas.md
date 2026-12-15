@@ -68,7 +68,7 @@ La configuración de rutas ([app.routes.ts](../packages/web-admin/src/app/app.ro
 
 ### Fase 4 — Documentación
 
-- [ ] **T6** — Añadir en `docs/arquitectura/arquitectura-frontend.md` una nota: todas las apps deben declarar `<base href="/">` en su `index.html` para que funcionen las URLs profundas
+- [x] **T6** — Añadir en `docs/arquitectura/arquitectura-frontend.md` una nota: todas las apps deben declarar `<base href="/">` en su `index.html` para que funcionen las URLs profundas
 
 ### Fase final — Verificación
 
