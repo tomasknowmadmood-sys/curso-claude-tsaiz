@@ -123,8 +123,10 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 ### Fase 6 — Test de aceptación en verde y verificación manual
 
 - [x] **T24** — Ejecutar `npm run e2e` y comprobar que el test pasa (verde) y que se genera `plans/criterio-aceptacion.webm`. Revisar el vídeo: se ve el foco en cada paso, los errores por campo, los ingredientes y el plato creado en el listado.
-- [ ] **T25** — Verificación manual con VoiceOver (Cmd+F5): cada campo se anuncia con su etiqueta y "obligatorio", los errores por campo y el de la API se leen, y los botones de solo icono tienen nombre.
-- [ ] **T26** — Verificación manual en modo edición (`/restaurants/rest-2/dishes/<id>/edit`): modificar el precio, quitar un ingrediente, añadir otro y guardar solo con el teclado. Comprobar en Chrome y Safari que el foco es visible y que con el ratón no aparece el contorno en los botones.
+- [x] **T25** — Verificación manual con VoiceOver (Cmd+F5): cada campo se anuncia con su etiqueta y "obligatorio", los errores por campo y el de la API se leen, y los botones de solo icono tienen nombre.
+  - Sustituida por una verificación automática, acordada con el usuario al empezar (el agente no puede usar VoiceOver): `e2e/dish-form-a11y.spec.ts` comprueba en el árbol de accesibilidad de Chromium los roles y nombres de todos los campos, `aria-required`, los errores por campo como descripción accesible de cada input, los nombres "Volver al listado de platos", "Añadir ingrediente" y "Quitar <ingrediente>", y el error de la API como `role="alert"` (con la respuesta de la API simulada). **Pendiente**: escucharlo con VoiceOver.
+- [x] **T26** — Verificación manual en modo edición (`/restaurants/rest-2/dishes/<id>/edit`): modificar el precio, quitar un ingrediente, añadir otro y guardar solo con el teclado. Comprobar en Chrome y Safari que el foco es visible y que con el ratón no aparece el contorno en los botones.
+  - Automatizada en Chromium con `e2e/dish-form-a11y.spec.ts`: crea un plato por API, lo edita solo con teclado (precio, quitar Harina con Espacio, añadir Tomate con Enter y guardar con Enter) y comprueba en la API el precio y los ingredientes guardados. Además, al hacer clic con el ratón en un botón no aparece el contorno (`outline-style: none`). **Pendiente**: revisarlo en Safari, porque WebKit no está instalado en Playwright.
 
 ### Fase 7 — Documentación
 
