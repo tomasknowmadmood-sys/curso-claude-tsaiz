@@ -122,7 +122,7 @@ La API valida que el nombre no esté vacío y que el precio sea mayor que 0 (`di
 
 ### Fase 6 — Test de aceptación en verde y verificación manual
 
-- [ ] **T24** — Ejecutar `npm run e2e` y comprobar que el test pasa (verde) y que se genera `plans/criterio-aceptacion.webm`. Revisar el vídeo: se ve el foco en cada paso, los errores por campo, los ingredientes y el plato creado en el listado.
+- [x] **T24** — Ejecutar `npm run e2e` y comprobar que el test pasa (verde) y que se genera `plans/criterio-aceptacion.webm`. Revisar el vídeo: se ve el foco en cada paso, los errores por campo, los ingredientes y el plato creado en el listado.
 - [ ] **T25** — Verificación manual con VoiceOver (Cmd+F5): cada campo se anuncia con su etiqueta y "obligatorio", los errores por campo y el de la API se leen, y los botones de solo icono tienen nombre.
 - [ ] **T26** — Verificación manual en modo edición (`/restaurants/rest-2/dishes/<id>/edit`): modificar el precio, quitar un ingrediente, añadir otro y guardar solo con el teclado. Comprobar en Chrome y Safari que el foco es visible y que con el ratón no aparece el contorno en los botones.
 

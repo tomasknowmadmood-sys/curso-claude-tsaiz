@@ -174,6 +174,9 @@ test.describe('Dish form — keyboard only', () => {
     await expect(row).toContainText('Entrante')
     await expect(row).toContainText('12.50 €')
     expect(dishPosts).toHaveLength(1)
+    // Programmatic scroll (not a user interaction) so the new dish is framed in the video
+    await row.scrollIntoViewIfNeeded()
+    await expect(row).toBeInViewport()
     await page.waitForTimeout(1500) // let the final state be visible in the video
   })
 })
