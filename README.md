@@ -161,6 +161,23 @@ npm test
 cd packages/api && npm run test:watch
 ```
 
+### Tests e2e (Playwright)
+
+Los tests de extremo a extremo están en `e2e/` y prueban `web-admin` en Chromium. No forman parte de `npm test`.
+
+```bash
+# Solo la primera vez: descargar el navegador
+npx playwright install chromium
+
+# Requiere haber poblado la base de datos
+npm run seed
+
+# Arranca la API (:3000) y web-admin (:4200) si no están ya en marcha, y ejecuta los tests
+npm run e2e
+```
+
+El test del formulario de platos (`e2e/dish-form-keyboard.spec.ts`) graba su recorrido solo con teclado en `plans/criterio-aceptacion.webm`. Cada ejecución crea platos nuevos con un nombre único en "Pizzería Napoli". Los vídeos y trazas de cada test quedan en `test-results/`, que está ignorado por git.
+
 ---
 
 ## Problemas Comunes
