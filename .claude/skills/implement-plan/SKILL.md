@@ -2,7 +2,7 @@
 name: implement-plan
 description: Implementa un plan de implementación ya existente (normalmente generado con plan-feature y guardado en plans/) tarea a tarea con TDD estricto, en una rama nueva sacada de development, marcando cada tarea y criterio de aceptación en el plan y haciendo un commit por tarea. Úsala cuando el usuario pida implementar, ejecutar o llevar a cabo un plan ("implementa el plan", "ejecuta plans/...", "/implement-plan <plan>").
 argument-hint: <ruta del plan, p. ej. plans/20261215-42-paginar-listado-vendehumos.md>
-allowed-tools: Read, Edit, Write, Grep, Glob, AskUserQuestion, Skill, Bash(git:*), Bash(npm:*), Bash(npx:*), Bash(node:*), Bash(curl:*), Bash(ls:*), Bash(sleep:*), Bash(kill:*)
+allowed-tools: Read, Edit, Write, Grep, Glob, AskUserQuestion, Skill, Bash(git:*), Bash(npm:*), Bash(npx:*), Bash(node:*), Bash(curl:*), Bash(ls:*), Bash(sleep:*), Bash(kill:*), mcp__slack__slack_post_message, mcp__slack__slack_list_channels
 ---
 
 # Implementar un plan
@@ -78,7 +78,28 @@ Cuando todas las tareas estén marcadas:
 3. Si todos se cumplen, cambia el **Estado** del plan a `Implementado`.
 4. Haz un commit final con el plan actualizado (p. ej. `docs(plans): validar criterios de aceptación de <rama>`).
 
-### 6. Resumen final
+### 6. Aviso en Slack
+
+Cuando termine la implementación (tras el commit final del paso 5), publica un mensaje en el canal **`#curso-cc5`** con `mcp__slack__slack_post_message`:
+
+- `channel_id`: `C0CT545TW3T` (ID de `#curso-cc5`). Si la publicación falla porque el canal no existe, busca su ID con `mcp__slack__slack_list_channels` por el nombre `curso-cc5` y reintenta una vez.
+- `text`: mensaje breve en español con este formato:
+
+  ```
+  :white_check_mark: Implementación terminada: <nombre del plan>
+  • Rama: <rama> (desde development)
+  • Tareas: <completadas>/<total> | Commits: <n>
+  • Criterios de aceptación: <validados>/<total>
+  • Estado del plan: <Implementado | En curso>
+  ```
+
+  Si algún criterio no se cumple, usa `:warning:` en lugar de `:white_check_mark:` y añade una línea con los criterios que fallan y el motivo resumido.
+
+Avisa también si la implementación se detiene por un **bloqueo** (ver casos especiales del paso 4), con `:no_entry:`, la tarea bloqueada y el motivo, para que el equipo sepa que necesita intervención.
+
+Si el aviso no se puede enviar (el MCP de Slack no está disponible, falta el token...), no reintentes más: díselo al usuario en el resumen final y continúa. El aviso nunca debe bloquear la skill.
+
+### 7. Resumen final
 
 Muestra al usuario un resumen **breve**:
 
@@ -86,6 +107,7 @@ Muestra al usuario un resumen **breve**:
 - Tareas completadas y número de commits.
 - Criterios de aceptación validados y los que no se cumplen (con el motivo).
 - Suposiciones aplicadas sobre dudas pendientes y cualquier desviación del plan.
+- Si se envió el aviso a Slack.
 
 No hagas push ni abras pull requests salvo que el usuario lo pida.
 

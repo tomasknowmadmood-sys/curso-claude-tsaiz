@@ -2,7 +2,7 @@
 name: plan-feature
 description: Genera un plan de implementación en Markdown (guardado en plans/ en la raíz del proyecto) para una nueva funcionalidad, la corrección de un bug, un refactor o cualquier cambio en el código, a partir de la plantilla assets/template.md. Úsala cuando el usuario pida planificar, diseñar o desglosar en tareas un trabajo antes de implementarlo ("planifica", "haz un plan", "plan para la issue #N", "cómo implementarías...").
 argument-hint: <num_issue> <descripción de la funcionalidad o del bug>
-allowed-tools: Read, Grep, Glob, Write, AskUserQuestion, Bash(date:*), Bash(ls:*), Bash(git log:*), Bash(git status:*), Bash(gh issue view:*)
+allowed-tools: Read, Grep, Glob, Write, AskUserQuestion, Bash(date:*), Bash(ls:*), Bash(git log:*), Bash(git status:*), Bash(gh issue view:*), mcp__slack__slack_post_message, mcp__slack__slack_list_channels
 ---
 
 # Plan de implementación
@@ -72,4 +72,23 @@ Lee [assets/template.md](assets/template.md) y rellena **todas** las secciones s
 1. Escribe el plan con `Write` en `plans/<nombre>.md` (la carpeta se crea si no existe).
 2. Muestra al usuario un resumen breve: ruta del plan, nombre de la rama, número de tareas y criterios de aceptación.
 3. Si hay dudas pendientes, házselas con `AskUserQuestion` (máximo 4 por llamada). Con las respuestas, actualiza el plan: anota la respuesta en cada duda y ajusta tareas, alcance y criterios si cambian.
-4. No empieces a implementar: espera a que el usuario apruebe el plan.
+4. Avisa en Slack de que el plan está listo (ver [Aviso en Slack](#aviso-en-slack)).
+5. No empieces a implementar: espera a que el usuario apruebe el plan.
+
+## Aviso en Slack
+
+Cuando el plan esté guardado (y actualizado con las respuestas a las dudas, si las hubo), publica un mensaje en el canal **`#curso-cc5`** con `mcp__slack__slack_post_message`:
+
+- `channel_id`: `C0CT545TW3T` (ID de `#curso-cc5`). Si la publicación falla porque el canal no existe, busca su ID con `mcp__slack__slack_list_channels` por el nombre `curso-cc5` y reintenta una vez.
+- `text`: mensaje breve en español con este formato:
+
+  ```
+  :memo: Plan listo para revisar: <nombre del plan>
+  • Archivo: plans/<nombre>.md
+  • Rama: <rama>
+  • Issue: <#num o "sin issue">
+  • Tareas: <n> | Criterios de aceptación: <n>
+  • Dudas pendientes: <n, o "ninguna">
+  ```
+
+Si el aviso no se puede enviar (el MCP de Slack no está disponible, falta el token...), no reintentes más: díselo al usuario en el resumen y continúa. El aviso nunca debe bloquear la skill.
