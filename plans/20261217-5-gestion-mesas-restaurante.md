@@ -171,12 +171,12 @@ Pedidos: sin cambios en la API. El cliente envía en `POST /api/v1/orders` el `i
 
 ### App: web-empleados (`packages/web-empleados`)
 
-- [ ] **T24** — Crear el modelo `Table`/`TableStatus` y `TableService` con `getAll(restaurantId)` y `updateStatus(restaurantId, id, status)` (src/app/features/tables/models/table.model.ts, src/app/features/tables/services/table.service.ts)
-- [ ] **T25** — Crear `TableStore` con `loadTables`, `updateStatus` (actualiza en memoria con la respuesta, que trae el código) y `startPolling`/`stopPolling` cada 30 s como `OrderStore` (src/app/features/tables/store/table.store.ts)
-- [ ] **T26** — Crear `MesasComponent`: arranca el polling de mesas y de `OrderStore`, y expone un `computed` que asocia a cada mesa ocupada sus pedidos activos (`order.tableId === table.id`) (src/app/features/tables/pages/mesas/mesas.component.ts)
-- [ ] **T27** — Maquetar la pantalla: rejilla de mesas con número, capacidad y estado por color (mismos colores que el diseño de clientes), código de reserva en las reservadas, selector para cambiar el estado y, en las ocupadas, los ítems de sus pedidos con su badge de estado (src/app/features/tables/pages/mesas/mesas.component.html, .css)
-- [ ] **T28** — Añadir la ruta `mesas` y el enlace "Mesas" en el sidebar para `camarero` y `manager` (`canSeeMesas`) (src/app/app.routes.ts, src/app/core/layout/shell.component.ts, src/app/core/layout/shell.component.html)
-- [ ] **T29** — Verificar con `npm run build -w @resttek/web-empleados`
+- [x] **T24** — Crear el modelo `Table`/`TableStatus` y `TableService` con `getAll(restaurantId)` y `updateStatus(restaurantId, id, status)` (src/app/features/tables/models/table.model.ts, src/app/features/tables/services/table.service.ts)
+- [x] **T25** — Crear `TableStore` con `loadTables`, `updateStatus` (actualiza en memoria con la respuesta, que trae el código) y `startPolling`/`stopPolling` cada 30 s como `OrderStore` (src/app/features/tables/store/table.store.ts)
+- [x] **T26** — Crear `MesasComponent`: arranca el polling de mesas y de `OrderStore`, y expone un `computed` que asocia a cada mesa ocupada sus pedidos activos (`order.tableId === table.id`) (src/app/features/tables/pages/mesas/mesas.component.ts)
+- [x] **T27** — Maquetar la pantalla: rejilla de mesas con número, capacidad y estado por color (mismos colores que el diseño de clientes), código de reserva en las reservadas, selector para cambiar el estado y, en las ocupadas, los ítems de sus pedidos con su badge de estado (src/app/features/tables/pages/mesas/mesas.component.html, .css)
+- [x] **T28** — Añadir la ruta `mesas` y el enlace "Mesas" en el sidebar para `camarero` y `manager` (`canSeeMesas`) (src/app/app.routes.ts, src/app/core/layout/shell.component.ts, src/app/core/layout/shell.component.html)
+- [x] **T29** — Verificar con `npm run build -w @resttek/web-empleados`
 
 ### App: web-clientes (`packages/web-clientes`)
 
