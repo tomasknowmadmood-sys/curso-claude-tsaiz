@@ -15,7 +15,10 @@ Terminología del dominio y conceptos técnicos utilizados en el proyecto Restte
 | **Dish** | Plato de la carta de un restaurante. Tiene nombre, descripción, precio, categoría y puede estar disponible o no. |
 | **Ingredient** | Ingrediente utilizado en los platos. Tiene nombre, unidad de medida y stock actual. Pertenece a un restaurante. |
 | **DishIngredient** | Relación entre un plato y un ingrediente, con la cantidad necesaria. |
-| **Order** | Pedido realizado por un cliente. Contiene ítems (platos) y está asociado a un restaurante. |
+| **Table (Mesa)** | Mesa de un restaurante. Tiene número (se muestra como `M<número>`), descripción, capacidad y estado. El cliente elige una antes de ver la carta. |
+| **Comensales** | Número de personas que se van a sentar. El cliente lo indica para ver qué mesas libres tienen capacidad suficiente (`capacity >= comensales`). |
+| **Código de reserva** | Código `RT-NNNN` que la API genera al poner una mesa en `reservada`. El restaurante se lo comunica al cliente por su cuenta, y este lo introduce en la pestaña "Tengo una reserva" para que se le asigne esa mesa. Nunca se muestra al rol `cliente` en los listados. |
+| **Order** | Pedido realizado por un cliente. Contiene ítems (platos) y está asociado a un restaurante y, opcionalmente, a una mesa (`tableId`). |
 | **OrderItem** | Línea de un pedido: un plato con cantidad, notas opcionales y estado. |
 
 Dos particularidades del modelo que conviene tener presentes:
@@ -30,7 +33,7 @@ Dos particularidades del modelo que conviene tener presentes:
 | **admin** | Administrador del sistema. Gestiona restaurantes, empleados y configuración. | web-admin |
 | **manager** | Gerente de restaurante. Gestiona los platos de su restaurante. | web-admin, web-empleados (todas las vistas) |
 | **cocinero** | Cocinero del restaurante. Prepara los pedidos. | web-empleados (cocina) |
-| **camarero** | Camarero del restaurante. Atiende barra y salón. | web-empleados (barra, salón) |
+| **camarero** | Camarero del restaurante. Atiende barra, salón y mesas. | web-empleados (barra, salón, mesas) |
 | **cliente** | Cliente final. Hace pedidos. | web-clientes |
 
 El valor almacenado es `manager`; "gerente" es solo su traducción en la interfaz. La columna **Acceso** describe lo que muestra el menú de cada app, no una restricción real: en `web-empleados` el filtrado por rol es de navegación y las tres vistas son accesibles por URL para cualquier usuario con sesión. Quien decide de verdad es el middleware `authorize()` de la API.
@@ -43,6 +46,16 @@ El valor almacenado es `manager`; "gerente" es solo su traducción en la interfa
 | **preparando** | Ítem siendo preparado en cocina. | cocinero |
 | **listo** | Ítem preparado, listo para servir. | cocinero |
 | **entregado** | Ítem entregado al cliente. Desaparece de las vistas activas. | camarero |
+
+### Estados de Mesa
+
+| Estado | Descripción | Quién lo cambia |
+| --- | --- | --- |
+| **libre** | Mesa disponible. El cliente puede elegirla si su capacidad basta para los comensales. | — (estado inicial); empleados al liberarla |
+| **ocupada** | Hay clientes sentados. No se puede borrar. | cliente al pulsar "Continuar a la carta"; empleados |
+| **reservada** | Apartada para una reserva; tiene código de reserva. | admin, manager, camarero |
+
+La mesa **no se libera sola** al entregar el pedido: la liberan los empleados a mano desde la pantalla "Mesas".
 
 ### Categorías de Platos
 
@@ -89,20 +102,20 @@ Las tres capas aplican al contexto `employee`:
 | **Application** | Casos de uso. Orquesta la lógica de negocio. |
 | **Infrastructure** | Implementaciones concretas: BD, HTTP, servicios externos. |
 
-En `restaurant`, `dish`, `ingredient` y `order` la separación equivalente es por carpetas: `models/`, `repositories/`, `services/`, `controllers/` y `routes/`.
+En `restaurant`, `dish`, `ingredient`, `order` y `table` la separación equivalente es por carpetas: `models/`, `repositories/`, `services/`, `controllers/` y `routes/`.
 
 ### Patrones
 
 | Patrón | Descripción | Ejemplo en Resttek |
 | --- | --- | --- |
-| **Entity** | Objeto con identidad única y comportamiento propio. | `Employee` (la única). `Restaurant`, `Dish`, `Ingredient` y `Order` son `interface` planas |
+| **Entity** | Objeto con identidad única y comportamiento propio. | `Employee` (la única). `Restaurant`, `Dish`, `Ingredient`, `Order` y `Table` son `interface` planas |
 | **Value Object** | Objeto inmutable definido por su valor. | `Email`, `Role` |
 | **Repository** | Abstracción de persistencia. | `IEmployeeRepository`, `RestaurantRepository` |
 | **Use Case** | Acción de negocio específica, una clase con `execute()`. | `LoginUseCase`, `CreateEmployeeUseCase`, `RegisterClientUseCase` |
 | **Service** | Equivalente al caso de uso fuera de `employee`: una clase con varios métodos. | `RestaurantService`, `DishService`, `OrderService` |
 | **DTO** | Objeto para transferir datos entre capas. | `CreateRestaurantDTO`, `LoginDTO` |
 | **Factory Method** | Método estático para crear instancias con validación. | `Employee.create()` |
-| **Store** | Servicio Angular que guarda estado con signals. | `AuthStore`, `DishStore`, `CartStore` |
+| **Store** | Servicio Angular que guarda estado con signals. | `AuthStore`, `DishStore`, `CartStore`, `TableSelectionStore` |
 
 ### Frontend
 
