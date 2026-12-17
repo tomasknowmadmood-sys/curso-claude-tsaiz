@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core'
+import { Component, computed, inject, signal } from '@angular/core'
 import { Router, RouterLink } from '@angular/router'
 import { DecimalPipe } from '@angular/common'
 import { CartStore } from '../../core/store/cart.store'
 import { OrderService } from '../../core/services/order.service'
+import { TableSelectionStore } from '../../core/store/table-selection.store'
 
 @Component({
   selector: 'app-cart',
@@ -45,6 +46,17 @@ import { OrderService } from '../../core/services/order.service'
 
           <aside class="order-summary card">
             <h3>Resumen</h3>
+            @if (table(); as table) {
+              <div class="summary-row">
+                <span>Mesa</span>
+                <span class="table-number">Mesa {{ table.tableNumber }}</span>
+              </div>
+            } @else {
+              <p class="no-table" role="status">
+                Aún no tienes mesa en este restaurante.
+                <a [routerLink]="['/restaurants', cartStore.restaurantId(), 'table']">Elegir mesa</a>
+              </p>
+            }
             <div class="summary-row">
               <span>Items ({{ cartStore.itemCount() }})</span>
               <span>{{ cartStore.total() | number:'1.2-2' }} €</span>
@@ -54,7 +66,7 @@ import { OrderService } from '../../core/services/order.service'
               <strong>{{ cartStore.total() | number:'1.2-2' }} €</strong>
             </div>
             <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;" 
-                    [disabled]="loading()" (click)="confirmOrder()">
+                    [disabled]="loading() || !table()" (click)="confirmOrder()">
               @if (loading()) {
                 Confirmando...
               } @else if (error()) {
@@ -160,6 +172,15 @@ import { OrderService } from '../../core/services/order.service'
       font-size: 18px;
       color: var(--text-primary);
     }
+    .table-number {
+      color: var(--green-light);
+      font-weight: 600;
+    }
+    .no-table {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
     .error-msg {
       color: var(--red);
       text-align: center;
@@ -172,6 +193,13 @@ export class CartComponent {
   readonly cartStore = inject(CartStore)
   private readonly orderService = inject(OrderService)
   private readonly router = inject(Router)
+  private readonly tableSelection = inject(TableSelectionStore)
+
+  readonly table = computed(() => {
+    const selection = this.tableSelection.selection()
+    const restaurantId = this.cartStore.restaurantId()
+    return selection && restaurantId && selection.restaurantId === restaurantId ? selection : null
+  })
 
   readonly loading = signal(false)
   readonly error = signal<string | null>(null)
@@ -196,7 +224,8 @@ export class CartComponent {
 
   confirmOrder(): void {
     const restaurantId = this.cartStore.restaurantId()
-    if (!restaurantId || this.cartStore.items().length === 0) return
+    const table = this.table()
+    if (!restaurantId || !table || this.cartStore.items().length === 0) return
 
     this.loading.set(true)
     this.error.set(null)
@@ -207,7 +236,7 @@ export class CartComponent {
       notes: item.notes || null
     }))
 
-    this.orderService.createOrder(restaurantId, items).subscribe({
+    this.orderService.createOrder(restaurantId, table.tableId, items).subscribe({
       next: (order) => {
         this.cartStore.clear()
         this.router.navigate(['/orders', order.id])
