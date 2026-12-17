@@ -312,6 +312,29 @@ El lazy loading **no es universal**: `web-clientes` carga `LoginComponent` y `Re
 
 `web-clientes` tampoco define ruta comodín `**`, así que una URL desconocida no muestra un "no encontrado".
 
+### Parámetros de ruta: reaccionar a sus cambios
+
+Cuando solo cambia un parámetro de la ruta (p. ej. de `restaurants/1/ingredients` a `restaurants/2/ingredients`), Angular **reutiliza la instancia del componente** y `ngOnInit` no se vuelve a ejecutar. Por eso las páginas con parámetros de ruta **no deben leerlos solo con `snapshot`**: deben suscribirse a `paramMap` (de `route` o, si el parámetro está en la ruta padre, de `route.parent`) y recargar en cada cambio:
+
+```typescript
+private readonly destroyRef = inject(DestroyRef)
+
+ngOnInit(): void {
+  this.route.parent?.paramMap
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(params => {
+      this.restaurantId = params.get('restaurantId') ?? ''
+      if (this.restaurantId) this.store.loadByRestaurant(this.restaurantId)
+    })
+}
+```
+
+Los stores que cargan por restaurante vacían la lista al empezar y descartan las respuestas que llegan cuando el restaurante actual ya es otro, para no mostrar datos obsoletos.
+
+### URLs profundas: `<base href="/">` obligatorio
+
+Las tres apps deben declarar `<base href="/">` en el `<head>` de su `src/index.html`. Angular inyecta `main.js` y `styles.css` con rutas relativas. Sin esa etiqueta, al entrar directamente (o recargar) en una URL de varios segmentos como `/restaurants/rest-2/dishes`, el navegador los pide como `/restaurants/rest-2/main.js`. El servidor responde con HTML, Angular no arranca y la página se queda en blanco. Las rutas de un solo segmento (`/dashboard`) funcionan aunque falte la etiqueta, así que el fallo pasa desapercibido si se navega desde dentro de la app.
+
 ### Filtrado por Rol (web-empleados)
 
 El filtrado por rol se resuelve **de navegación** mediante `computed()` en el `ShellComponent`, que decide qué enlaces se pintan en el menú:
@@ -392,3 +415,21 @@ El sistema de diseño es **dark mode** e incluye:
 > | `web-empleados/src/styles.css` | copia con 46 líneas propias añadidas |
 >
 > En la práctica hay **cuatro copias del design system** y el fichero de `web-shared` es código muerto. Al tocar un estilo común hay que replicarlo en las tres apps, o se desincronizan.
+---
+
+## Accesibilidad de formularios
+
+Los formularios deben poder completarse y enviarse **solo con el teclado** (WCAG 2.2 AA). La referencia es el formulario de platos de `web-admin` (`features/dishes/pages/dish-form`), y su test e2e está en `e2e/dish-form-keyboard.spec.ts`.
+
+- **`<form (ngSubmit)>` y `<button>` nativos.** El envío va en `<button type="submit">` (con `[disabled]="loading()"` mientras se guarda) y el resto de acciones en `<button type="button">`. La navegación ("Cancelar", "Volver") va en `<a routerLink>`. Nunca uses `div` con `(click)`: no recibe el foco ni responde a Enter o Espacio.
+- **Una `<label for>` por control**, con un `id` en el control. Si la etiqueta no debe verse, ocúltala con la clase global `.visually-hidden`, nunca con `display: none`. Un placeholder no sustituye a la etiqueta.
+- **`aria-label` en los botones de solo icono** ("Añadir ingrediente", "Quitar Harina (kg)") y `aria-hidden="true"` en los `lucide-icon` decorativos.
+- **Encabezados reales** (`h1` para el título y `h2` para las secciones), no `div` con estilo.
+- **Errores por campo**: valida en el cliente con las mismas reglas que la API y guarda los errores en un signal. Muestra cada error en un `<p id="<campo>-error" class="field-error">` bajo el campo y enlázalo con `[attr.aria-invalid]` y `[attr.aria-describedby]`. Marca los obligatorios con `required` y `aria-required="true"`. Lleva el foco al primer campo con error y borra el error cuando el usuario corrija el campo (`(ngModelChange)`).
+- **Error de la API** en un contenedor con `role="alert"`, para que el lector de pantalla lo anuncie al aparecer.
+- **Foco visible**: `styles.css` define `:focus-visible` para `a`, `button` y `.btn` (contorno de 2px con `--border-focus` y `outline-offset: 2px`). No quites el contorno con `outline: none` sin dar otro indicador. `:focus-visible` solo lo muestra al usar el teclado, no al hacer clic.
+- **Gestión del foco** cuando desaparece el elemento enfocado (p. ej. al quitar un chip): llévalo a un elemento lógico (el siguiente chip o el control de alta) con `viewChild`/`viewChildren` y `afterNextRender`. Si no, el foco vuelve a `<body>`.
+- **Enter dentro de subformularios** (como añadir un ingrediente): captura `(keydown.enter)` y haz `preventDefault()` para que no se envíe el formulario principal.
+- **Orden de tabulación**: el del DOM, que debe coincidir con el visual. No uses `tabindex` positivos.
+
+Los tests e2e de Playwright se ejecutan con `npm run e2e` (ver `README.md`).

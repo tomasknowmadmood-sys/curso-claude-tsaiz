@@ -10,6 +10,7 @@ export class EmployeeStore {
   private readonly _employees = signal<Employee[]>([])
   private readonly _loading = signal(false)
   private readonly _error = signal<string | null>(null)
+  private _currentRestaurantId: string | null = null
 
   readonly employees = this._employees.asReadonly()
   readonly loading = this._loading.asReadonly()
@@ -29,15 +30,19 @@ export class EmployeeStore {
   }
 
   async loadByRestaurant(restaurantId: string): Promise<void> {
+    this._currentRestaurantId = restaurantId
+    this._employees.set([])
     this._loading.set(true)
     this._error.set(null)
     try {
       const data = await firstValueFrom(this.service.getByRestaurant(restaurantId))
+      if (this._currentRestaurantId !== restaurantId) return
       this._employees.set(data)
     } catch {
+      if (this._currentRestaurantId !== restaurantId) return
       this._error.set('No se pudieron cargar los empleados.')
     } finally {
-      this._loading.set(false)
+      if (this._currentRestaurantId === restaurantId) this._loading.set(false)
     }
   }
 
