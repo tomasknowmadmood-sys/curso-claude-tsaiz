@@ -19,6 +19,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/menu/restaurant-menu.component').then(m => m.RestaurantMenuComponent)
       },
       {
+        path: 'restaurants/:id/table',
+        loadComponent: () => import('./features/tables/table-selection.component').then(m => m.TableSelectionComponent)
+      },
+      {
         path: 'cart',
         loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent)
       },
