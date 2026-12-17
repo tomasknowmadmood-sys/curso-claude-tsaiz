@@ -12,7 +12,7 @@
 | Fecha       | 2026-12-17                                |
 | Tipo        | feat |
 | Aplicaciones afectadas | api, web-admin, web-empleados, web-clientes |
-| Estado      | En curso                                      |
+| Estado      | Implementado                                  |
 
 ## Tarea
 
@@ -193,25 +193,25 @@ Pedidos: sin cambios en la API. El cliente envía en `POST /api/v1/orders` el `i
 ### Integración y verificación
 
 - [x] **T39** — Ejecutar `npm test` y los builds de `web-admin`, `web-empleados` y `web-clientes`, y comprobar que pasan
-- [ ] **T40** — Tras `npm run seed`, comprobar a mano el flujo completo: alta de mesa en web-admin (`admin@resttek.com`); en web-clientes, elegir mesa libre y pedir, y canjear el código `RT-4821`; en web-empleados (`camarero1@resttek.com`) ver las mesas ocupadas con su pedido y cambiar el estado a `libre`
+- [x] **T40** — Tras `npm run seed`, comprobar a mano el flujo completo: alta de mesa en web-admin (`admin@resttek.com`); en web-clientes, elegir mesa libre y pedir, y canjear el código `RT-4821`; en web-empleados (`camarero1@resttek.com`) ver las mesas ocupadas con su pedido y cambiar el estado a `libre`
 
 ## Criterios de aceptación
 
-- [ ] **CA1** — `POST /api/v1/restaurants/rest-1/tables` como admin o manager con `{ number, capacity }` devuelve 201 con la mesa en estado `libre`; con un camarero o cliente devuelve 403.
-- [ ] **CA2** — Crear una mesa con un número ya usado en el mismo restaurante, o con número/capacidad < 1, devuelve 400 con el error correspondiente.
-- [ ] **CA3** — `GET /api/v1/restaurants/rest-1/tables` como cliente devuelve todas las mesas con su estado y `reservationCode: null`; como admin incluye el código de las reservadas.
-- [ ] **CA4** — Pasar una mesa a `reservada` genera un código `RT-NNNN`; pasarla a `libre` u `ocupada` lo elimina.
-- [ ] **CA5** — `POST .../tables/:id/occupy` sobre una mesa libre devuelve 200 con `status: ocupada`; sobre una ocupada o reservada devuelve 409.
-- [ ] **CA6** — `POST .../tables/reservations/RT-4821/claim` (tras el seed) devuelve 200 con la mesa M4 `ocupada`; un código inexistente devuelve 404.
-- [ ] **CA7** — `PATCH .../tables/:id/status` como camarero cambia el estado (200); un estado no válido devuelve 400.
-- [ ] **CA8** — `DELETE .../tables/:id` sobre una mesa `ocupada` devuelve 409 y la mesa sigue existiendo; en web-admin el botón de borrar de una mesa ocupada está deshabilitado.
-- [ ] **CA9** — En web-admin, dentro de un restaurante, aparece "Mesas" y se pueden crear, editar y borrar mesas, viendo el código de las reservadas.
-- [ ] **CA10** — En web-clientes, al entrar en "Restaurante El Gourmet" se ve la pantalla del diseño (pasos, pestañas, leyenda, plano "16 mesas · 9 libres" y panel "Tu mesa") con los mismos colores y disposición.
-- [ ] **CA11** — En la pestaña "Elegir una mesa libre", solo se pueden seleccionar mesas libres con capacidad ≥ comensales; la elegida se marca como "Tu mesa", y "Continuar a la carta" lleva a la carta con "Mesa N" visible y la mesa pasa a `ocupada`.
-- [ ] **CA12** — En la pestaña "Tengo una reserva", un código válido asigna su mesa en el panel "Tu mesa" y "Continuar a la carta" la ocupa; un código no válido muestra un error.
-- [ ] **CA13** — El pedido confirmado desde el carrito se guarda con el `tableId` de la mesa asignada.
-- [ ] **CA14** — En web-empleados, un camarero o manager ve la pantalla "Mesas" con el estado y el código de reserva de todas las mesas, puede cambiar el estado y en cada mesa ocupada ve los ítems de sus pedidos activos con su estado.
-- [ ] **CA15** — Todos los tests existentes y nuevos pasan y los tres frontends compilan.
+- [x] **CA1** — `POST /api/v1/restaurants/rest-1/tables` como admin o manager con `{ number, capacity }` devuelve 201 con la mesa en estado `libre`; con un camarero o cliente devuelve 403.
+- [x] **CA2** — Crear una mesa con un número ya usado en el mismo restaurante, o con número/capacidad < 1, devuelve 400 con el error correspondiente.
+- [x] **CA3** — `GET /api/v1/restaurants/rest-1/tables` como cliente devuelve todas las mesas con su estado y `reservationCode: null`; como admin incluye el código de las reservadas.
+- [x] **CA4** — Pasar una mesa a `reservada` genera un código `RT-NNNN`; pasarla a `libre` u `ocupada` lo elimina.
+- [x] **CA5** — `POST .../tables/:id/occupy` sobre una mesa libre devuelve 200 con `status: ocupada`; sobre una ocupada o reservada devuelve 409.
+- [x] **CA6** — `POST .../tables/reservations/RT-4821/claim` (tras el seed) devuelve 200 con la mesa M4 `ocupada`; un código inexistente devuelve 404.
+- [x] **CA7** — `PATCH .../tables/:id/status` como camarero cambia el estado (200); un estado no válido devuelve 400.
+- [x] **CA8** — `DELETE .../tables/:id` sobre una mesa `ocupada` devuelve 409 y la mesa sigue existiendo; en web-admin el botón de borrar de una mesa ocupada está deshabilitado.
+- [x] **CA9** — En web-admin, dentro de un restaurante, aparece "Mesas" y se pueden crear, editar y borrar mesas, viendo el código de las reservadas.
+- [x] **CA10** — En web-clientes, al entrar en "Restaurante El Gourmet" se ve la pantalla del diseño (pasos, pestañas, leyenda, plano "16 mesas · 9 libres" y panel "Tu mesa") con los mismos colores y disposición.
+- [x] **CA11** — En la pestaña "Elegir una mesa libre", solo se pueden seleccionar mesas libres con capacidad ≥ comensales; la elegida se marca como "Tu mesa", y "Continuar a la carta" lleva a la carta con "Mesa N" visible y la mesa pasa a `ocupada`.
+- [x] **CA12** — En la pestaña "Tengo una reserva", un código válido asigna su mesa en el panel "Tu mesa" y "Continuar a la carta" la ocupa; un código no válido muestra un error.
+- [x] **CA13** — El pedido confirmado desde el carrito se guarda con el `tableId` de la mesa asignada.
+- [x] **CA14** — En web-empleados, un camarero o manager ve la pantalla "Mesas" con el estado y el código de reserva de todas las mesas, puede cambiar el estado y en cada mesa ocupada ve los ítems de sus pedidos activos con su estado.
+- [x] **CA15** — Todos los tests existentes y nuevos pasan y los tres frontends compilan.
 
 ## Dudas para el usuario
 
