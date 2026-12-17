@@ -51,7 +51,7 @@ contexts/employee/
 
 `contexts/shared/` no es un bounded context de negocio: contiene el value object `Email` y los middlewares y el `errorHandler` de Express.
 
-### 2. Por capas → `restaurant`, `dish`, `ingredient`, `order`
+### 2. Por capas → `restaurant`, `dish`, `ingredient`, `order`, `table`
 
 El resto de dominios **no** usan bounded contexts. Se organizan en carpetas transversales por tipo de fichero:
 
@@ -66,7 +66,7 @@ src/
 
 Con un fichero por dominio en cada carpeta: `models/dish.model.ts`, `services/dish.service.ts`, `repositories/dish.repository.ts`, etc.
 
-**Diferencia clave**: aquí no hay entidades de dominio con comportamiento. `Restaurant`, `Dish`, `Ingredient` y `Order` son `interface` planas; la validación vive en los servicios y en funciones sueltas del modelo.
+**Diferencia clave**: aquí no hay entidades de dominio con comportamiento. `Restaurant`, `Dish`, `Ingredient`, `Order` y `Table` son `interface` planas; la validación vive en los servicios y en funciones sueltas del modelo.
 
 ---
 
@@ -122,6 +122,7 @@ Los demás conceptos que podrían ser Value Objects **no están implementados co
 | Unidad de ingrediente | `normalizeIngredientUnit()` en `models/ingredient.model.ts` | kg, g, l, ml, unidad |
 | Categoría de plato | `normalizeDishCategory()` en `models/dish.model.ts` | entrante, principal, postre, bebida |
 | Estado de pedido | `normalizeOrderStatus()` en `models/order.model.ts` | pendiente, preparando, listo, entregado |
+| Estado de mesa | `normalizeTableStatus()` en `models/table.model.ts` | libre, ocupada, reservada |
 | Teléfono | `PHONE_REGEX` dentro de `services/restaurant.service.ts` | `/^\+?[\d\s\-()]{7,20}$/` |
 
 Las funciones `normalizeX()` hacen `trim()` + `toLowerCase()` y lanzan el error de dominio correspondiente si el valor no es válido.
@@ -177,7 +178,7 @@ export class CreateEmployeeUseCase {
 
 ### Servicios (resto de dominios)
 
-En `restaurant`, `dish`, `ingredient` y `order` el equivalente al caso de uso es un **servicio con varios métodos**, no una clase por acción:
+En `restaurant`, `dish`, `ingredient`, `order` y `table` el equivalente al caso de uso es un **servicio con varios métodos**, no una clase por acción:
 
 ```tsx
 export class RestaurantService {
@@ -310,6 +311,31 @@ Todos cuelgan de `/api/v1`. La columna **Roles** indica qué valores de `req.use
 
 Los ingredientes son **más restrictivos** que los platos: solo `admin` puede crear, editar o borrar.
 
+### Mesas
+
+Todas cuelgan de `/api/v1/restaurants/:restaurantId/tables`:
+
+| Método | Ruta | Roles | Respuesta |
+| --- | --- | --- | --- |
+| `GET` | `/` | autenticado (incluye cliente) | 200 `Table[]` ordenado por `number` (todas, en cualquier estado) |
+| `GET` | `/reservations/:code` | autenticado (incluye cliente) | 200 mesa reservada con ese código (sin distinguir mayúsculas) / 404 |
+| `GET` | `/:id` | admin, manager, camarero, cocinero | 200 / 404 |
+| `POST` | `/` | admin, manager | 201 / 400. Cuerpo `{ number, description?, capacity, status? }` |
+| `PUT` | `/:id` | admin, manager | 200 / 400 / 404. Cuerpo `{ number, description, capacity, status }` |
+| `DELETE` | `/:id` | admin, manager | 204 / 404 / **409** si la mesa está `ocupada` |
+| `PATCH` | `/:id/status` | admin, manager, camarero | 200 / 400 / 404. Cuerpo `{ status }` |
+| `POST` | `/:id/occupy` | autenticado (incluye cliente) | 200 con `status: ocupada` / 404 / **409** si no está `libre` |
+| `POST` | `/reservations/:code/claim` | autenticado (incluye cliente) | 200 con `status: ocupada` y `reservationCode: null` / 404 |
+
+Reglas:
+
+- `number` y `capacity` son enteros ≥ 1; `number` es único por restaurante. `status` vale `libre` (por defecto), `ocupada` o `reservada`.
+- **Código de reserva** (`reservationCode`, formato `RT-` + 4 dígitos): lo genera la API al pasar la mesa a `reservada` (si ya lo estaba, lo conserva) y lo pone a `null` al pasarla a cualquier otro estado. Es único entre las mesas reservadas del restaurante y nunca se envía en el cuerpo de las peticiones.
+- **Al rol `cliente` se le devuelve siempre `reservationCode: null`**, para que no pueda canjear reservas ajenas. Lo decide el controlador (`toJSON(table, role)`).
+- El cliente no cambia estados libremente: solo puede **ocupar una mesa libre** (`/occupy`) o **canjear un código** (`/claim`). Consultar un código (`GET /reservations/:code`) no ocupa la mesa.
+- Las rutas `/reservations/...` se registran antes que `/:id` para que Express no las confunda.
+- Liberar la mesa es manual (empleados o admin con `PATCH .../status`); no se libera sola al entregar el pedido.
+
 ### Pedidos
 
 | Método | Ruta | Roles |
@@ -345,7 +371,8 @@ Ambos responden directamente, sin pasar por el `errorHandler`.
 
 Jerarquía: `Error` → `AppError` (abstracta) → errores específicos en `errors/DomainErrors.ts`. `AppError` asigna `this.name = this.constructor.name`, y el `errorHandler` decide el código HTTP a partir de ese nombre:
 
-- **404**: `EmployeeNotFoundError`, `RestaurantNotFoundError`, `IngredientNotFoundError`, `DishNotFoundError`
+- **404**: `EmployeeNotFoundError`, `RestaurantNotFoundError`, `IngredientNotFoundError`, `DishNotFoundError`, `TableNotFoundError`, `ReservationNotFoundError`
+- **409**: `TableNotAvailableError` (ocupar una mesa que no está libre) y `TableOccupiedError` (borrar una mesa ocupada), declarados en la lista `CONFLICT_ERRORS`
 - **401**: `InvalidCredentialsError`
 - **400**: cualquier otro `AppError`
 - **500**: errores no controlados
@@ -400,6 +427,6 @@ La ruta del fichero se decide en el constructor: `:memory:` si `NODE_ENV=test`, 
 Con **Vitest** (`npm test` desde la raíz, o `npm run test:watch` dentro de `packages/api`). Los tests son unitarios y conviven con el código que prueban:
 
 - Dominio y casos de uso de `employee`, con dobles en `contexts/employee/application/mocks/`
-- Servicios y repositorios de `restaurant`, `ingredient` y `order`, con dobles en `repositories/mocks/`
+- Servicios y repositorios de `restaurant`, `ingredient`, `order` y `table`, con dobles en `repositories/mocks/`
 
 **No hay tests de integración HTTP.** `supertest` figura como dependencia de desarrollo pero no se usa en ningún test, así que las rutas, los middlewares y el `errorHandler` no están cubiertos.

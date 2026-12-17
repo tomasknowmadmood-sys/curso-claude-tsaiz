@@ -140,7 +140,7 @@ Pedidos: sin cambios en la API. El cliente envía en `POST /api/v1/orders` el `i
 ### Base — Contrato y documentación
 
 - [x] **T1** — Documentar la tabla `tables` (columnas incluida `reservation_code`, restricción `UNIQUE(restaurant_id, number)`, FK a `restaurants`), añadirla al diagrama ER y a la tabla de relaciones, y aclarar que `orders.table_id` guarda el `id` de una mesa (docs/dominio/modelo-datos.md)
-- [ ] **T2** — Añadir la sección "Mesas" con los endpoints y reglas del contrato (código de reserva, ocultarlo al cliente), `table` a la lista de dominios por capas, `normalizeTableStatus()` a la tabla de conceptos, `TableNotFoundError`/`ReservationNotFoundError` a los 404 y el nuevo 409 de `TableNotAvailableError`/`TableOccupiedError` (docs/arquitectura/arquitectura-api.md)
+- [x] **T2** — Añadir la sección "Mesas" con los endpoints y reglas del contrato (código de reserva, ocultarlo al cliente), `table` a la lista de dominios por capas, `normalizeTableStatus()` a la tabla de conceptos, `TableNotFoundError`/`ReservationNotFoundError` a los 404 y el nuevo 409 de `TableNotAvailableError`/`TableOccupiedError` (docs/arquitectura/arquitectura-api.md)
 - [ ] **T3** — Añadir Mesa, Comensales, Código de reserva y estados de mesa al glosario, y reflejar las nuevas features (`tables` en web-admin y web-empleados; selección de mesa y `TableSelectionStore` en web-clientes) (docs/dominio/glosario.md, docs/arquitectura/arquitectura-frontend.md)
 
 ### App: api (`packages/api`)
