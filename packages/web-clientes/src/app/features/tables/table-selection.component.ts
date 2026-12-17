@@ -204,9 +204,9 @@ const STATUS_LABELS: Record<TableStatus, string> = {
     .seg button { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--radius-sm); background: none; color: var(--text-secondary) }
     .seg [aria-pressed=true] { background: var(--bg-hover); color: var(--text-primary); font-weight: 600 }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 342px; gap: 24px; align-items: start }
-    .main { display: grid; gap: 20px }
+    .main { display: grid; gap: 18px }
     .card { padding: 20px }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 8px }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 8px }
     .row { display: flex; gap: 10px }
     .form-control { flex: 1; min-width: 0; height: 48px; background: var(--bg-secondary) }
     .guests { width: 120px }
@@ -220,7 +220,7 @@ const STATUS_LABELS: Record<TableStatus, string> = {
     [data-state=mine] { --c: var(--green-medium); --bg: var(--c); --t: var(--bg-primary); --l: var(--green-light) }
     .legend span, .table { border: 2px var(--b, solid) var(--c); background: var(--bg); border-radius: var(--radius-sm) }
     .legend span { width: 20px; height: 16px; border-radius: 4px }
-    .plan { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 0; margin-top: 16px }
+    .plan { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 0; margin-top: 16px }
     .plan li { display: flex; flex-direction: column; align-items: center }
     .off { opacity: .35 }
     .seats { display: flex; gap: 7px; height: 5px; margin: 6px 0 }
