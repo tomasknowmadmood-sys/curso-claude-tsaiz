@@ -5,6 +5,8 @@ import type { TableRepository } from '@repositories/table.repository.js'
 import {
     TableNotFoundError,
     TableOccupiedError,
+    TableNotAvailableError,
+    ReservationNotFoundError,
     InvalidTableNumberError,
     InvalidTableCapacityError,
     DuplicatedTableNumberError,
@@ -83,6 +85,45 @@ export class TableService {
 
     async findByRestaurantId(restaurantId: string): Promise<Table[]> {
         return this.tableRepository.findByRestaurantId(restaurantId)
+    }
+
+    async updateStatus(restaurantId: string, id: string, status: string): Promise<Table> {
+        const existing = await this.findById(restaurantId, id)
+        return this.saveWithStatus(existing, status)
+    }
+
+    async occupy(restaurantId: string, id: string): Promise<Table> {
+        const existing = await this.findById(restaurantId, id)
+        if (existing.status !== 'libre') {
+            throw new TableNotAvailableError()
+        }
+        return this.saveWithStatus(existing, 'ocupada')
+    }
+
+    async findByReservationCode(restaurantId: string, code: string): Promise<Table> {
+        const normalizedCode = typeof code === 'string' ? code.trim() : ''
+        const table = normalizedCode
+            ? await this.tableRepository.findByReservationCode(restaurantId, normalizedCode)
+            : null
+        if (!table) {
+            throw new ReservationNotFoundError()
+        }
+        return table
+    }
+
+    async claimReservation(restaurantId: string, code: string): Promise<Table> {
+        const reserved = await this.findByReservationCode(restaurantId, code)
+        return this.saveWithStatus(reserved, 'ocupada')
+    }
+
+    private async saveWithStatus(existing: Table, status: string): Promise<Table> {
+        const updated = await this.buildTable({
+            ...existing,
+            status,
+            updatedAt: new Date().toISOString()
+        })
+        await this.tableRepository.save(updated)
+        return updated
     }
 
     private async buildTable(props: {

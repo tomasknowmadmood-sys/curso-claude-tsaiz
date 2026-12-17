@@ -252,4 +252,132 @@ describe('TableService', () => {
             expect(result.map(t => t.number)).toEqual([1, 3])
         })
     })
+
+    describe('updateStatus', () => {
+        it('should change the status of a table', async () => {
+            const created = await service.create(validInput)
+
+            const updated = await service.updateStatus('r1', created.id, ' Ocupada ')
+
+            expect(updated.status).toBe('ocupada')
+            expect(updated.number).toBe(created.number)
+            expect((await repo.findById(created.id))?.status).toBe('ocupada')
+        })
+
+        it('should generate a reservation code when changed to reservada', async () => {
+            const created = await service.create(validInput)
+            const updated = await service.updateStatus('r1', created.id, 'reservada')
+            expect(updated.reservationCode).toMatch(/^RT-\d{4}$/)
+        })
+
+        it('should keep the reservation code when it stays reservada', async () => {
+            const created = await service.create({ ...validInput, status: 'reservada' })
+            expect(created.reservationCode).toMatch(/^RT-\d{4}$/)
+            const updated = await service.updateStatus('r1', created.id, 'reservada')
+            expect(updated.reservationCode).toBe(created.reservationCode)
+        })
+
+        it.each(['libre', 'ocupada'])('should clear the reservation code when changed to %s', async (status) => {
+            const created = await service.create({ ...validInput, status: 'reservada' })
+            const updated = await service.updateStatus('r1', created.id, status)
+            expect(updated.status).toBe(status)
+            expect(updated.reservationCode).toBeNull()
+        })
+
+        it('should throw InvalidTableStatusError for invalid status', async () => {
+            const created = await service.create(validInput)
+            await expect(service.updateStatus('r1', created.id, 'rota')).rejects.toThrow('Invalid table status')
+        })
+
+        it('should throw TableNotFoundError for non-existent id', async () => {
+            await expect(service.updateStatus('r1', 'non-existent', 'libre')).rejects.toThrow('Table not found')
+        })
+
+        it('should throw TableNotFoundError for a table of another restaurant', async () => {
+            const created = await service.create(validInput)
+            await expect(service.updateStatus('r2', created.id, 'ocupada')).rejects.toThrow('Table not found')
+        })
+    })
+
+    describe('occupy', () => {
+        it('should occupy a libre table', async () => {
+            const created = await service.create(validInput)
+
+            const occupied = await service.occupy('r1', created.id)
+
+            expect(occupied.status).toBe('ocupada')
+            expect(occupied.reservationCode).toBeNull()
+            expect((await repo.findById(created.id))?.status).toBe('ocupada')
+        })
+
+        it.each(['ocupada', 'reservada'])('should throw TableNotAvailableError for a %s table', async (status) => {
+            const created = await service.create({ ...validInput, status })
+
+            await expect(service.occupy('r1', created.id)).rejects.toThrow('Table is not available')
+            expect((await repo.findById(created.id))?.status).toBe(status)
+        })
+
+        it('should throw TableNotFoundError for non-existent id', async () => {
+            await expect(service.occupy('r1', 'non-existent')).rejects.toThrow('Table not found')
+        })
+
+        it('should throw TableNotFoundError for a table of another restaurant', async () => {
+            const created = await service.create(validInput)
+            await expect(service.occupy('r2', created.id)).rejects.toThrow('Table not found')
+            expect((await repo.findById(created.id))?.status).toBe('libre')
+        })
+    })
+
+    describe('findByReservationCode', () => {
+        it('should return the reserved table without changing it (case insensitive)', async () => {
+            const created = await service.create({ ...validInput, status: 'reservada' })
+
+            const found = await service.findByReservationCode('r1', created.reservationCode!.toLowerCase())
+
+            expect(found.id).toBe(created.id)
+            expect(found.status).toBe('reservada')
+            expect((await repo.findById(created.id))?.status).toBe('reservada')
+        })
+
+        it('should throw ReservationNotFoundError for an unknown code', async () => {
+            await service.create({ ...validInput, status: 'reservada' })
+            await expect(service.findByReservationCode('r1', 'XX-0000')).rejects.toThrow('Reservation not found')
+        })
+
+        it('should throw ReservationNotFoundError for a code of another restaurant', async () => {
+            const created = await service.create({ ...validInput, status: 'reservada' })
+            await expect(service.findByReservationCode('r2', created.reservationCode!)).rejects.toThrow('Reservation not found')
+        })
+    })
+
+    describe('claimReservation', () => {
+        it('should occupy the reserved table and clear its code (case insensitive)', async () => {
+            const created = await service.create({ ...validInput, status: 'reservada' })
+
+            const claimed = await service.claimReservation('r1', ` ${created.reservationCode!.toLowerCase()} `)
+
+            expect(claimed.id).toBe(created.id)
+            expect(claimed.status).toBe('ocupada')
+            expect(claimed.reservationCode).toBeNull()
+            const stored = await repo.findById(created.id)
+            expect(stored?.status).toBe('ocupada')
+            expect(stored?.reservationCode).toBeNull()
+        })
+
+        it('should not allow claiming the same code twice', async () => {
+            const created = await service.create({ ...validInput, status: 'reservada' })
+            await service.claimReservation('r1', created.reservationCode!)
+            await expect(service.claimReservation('r1', created.reservationCode!)).rejects.toThrow('Reservation not found')
+        })
+
+        it('should throw ReservationNotFoundError for an unknown code', async () => {
+            await expect(service.claimReservation('r1', 'RT-9999')).rejects.toThrow('Reservation not found')
+        })
+
+        it('should throw ReservationNotFoundError for a code of another restaurant', async () => {
+            const created = await service.create({ ...validInput, status: 'reservada' })
+            await expect(service.claimReservation('r2', created.reservationCode!)).rejects.toThrow('Reservation not found')
+            expect((await repo.findById(created.id))?.status).toBe('reservada')
+        })
+    })
 })
