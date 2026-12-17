@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Table, TableStatus } from '../models/table.model';
 import { TableService } from '../services/table.service';
@@ -16,6 +16,16 @@ export class TableStore {
   readonly tables = this._tables.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
+
+  private readonly numberById = computed(
+    () => new Map(this._tables().map(table => [table.id, table.number]))
+  );
+
+  /** Human label for an order's tableId: the table number if known, otherwise the raw id. */
+  tableLabel(tableId: string): string {
+    const number = this.numberById().get(tableId);
+    return number !== undefined ? String(number) : tableId;
+  }
 
   async loadTables(restaurantId: string): Promise<void> {
     this._loading.set(true);
