@@ -1,0 +1,40 @@
+.table-number {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.status-libre {
+  background: var(--green-glow);
+  color: var(--green-light);
+}
+
+.status-ocupada {
+  background: var(--red-glow);
+  color: var(--red);
+}
+
+.status-reservada {
+  background: rgba(250, 204, 21, 0.15);
+  color: var(--yellow);
+}
+
+.reservation-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--yellow);
+  letter-spacing: 0.5px;
+}
+
+.delete-wrapper {
+  display: inline-flex;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
