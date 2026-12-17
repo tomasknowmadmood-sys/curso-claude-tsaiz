@@ -25,168 +25,223 @@ const STATUS_LABELS: Record<TableStatus, string> = {
   standalone: true,
   imports: [RouterLink, LucideAngularModule],
   template: `
-    <div class="container">
-      <header class="head">
-        <div>
-          <a routerLink="/restaurants" class="back-link">
-            <lucide-icon name="arrow-left" [size]="14" aria-hidden="true"></lucide-icon>
-            Volver a restaurantes
-          </a>
-          <h1>{{ restaurant()?.name || 'Cargando...' }}</h1>
-          <p class="subtitle">
-            @if (restaurant()?.address) {
-              {{ restaurant()?.address }} ·
-            }
-            Elige dónde vas a sentarte antes de pedir
-          </p>
-        </div>
-        <ol class="steps" aria-label="Pasos del pedido">
-          <li class="step done">
-            <span class="step-dot"><lucide-icon name="check" [size]="12" aria-hidden="true"></lucide-icon></span>
-            <span>Restaurante<span class="visually-hidden"> (completado)</span></span>
-          </li>
-          <li class="step-line" aria-hidden="true"></li>
-          <li class="step active" aria-current="step">
-            <span class="step-dot" aria-hidden="true">2</span>
-            <span>Mesa</span>
-          </li>
-          <li class="step-line" aria-hidden="true"></li>
-          <li class="step">
-            <span class="step-dot" aria-hidden="true">3</span>
-            <span>Carta</span>
-          </li>
-        </ol>
-      </header>
-
-      <div class="segmented" role="group" aria-label="Cómo quieres elegir mesa">
-        <button type="button" class="segment" [class.active]="mode() === 'free'"
-                [attr.aria-pressed]="mode() === 'free'" (click)="setMode('free')">
-          <lucide-icon name="armchair" [size]="16" aria-hidden="true"></lucide-icon>
-          Elegir una mesa libre
-        </button>
-        <button type="button" class="segment" [class.active]="mode() === 'reservation'"
-                [attr.aria-pressed]="mode() === 'reservation'" (click)="setMode('reservation')">
-          <lucide-icon name="calendar-check" [size]="16" aria-hidden="true"></lucide-icon>
-          Tengo una reserva
-        </button>
+    <header class="head">
+      <div>
+        <a routerLink="/restaurants" class="back">
+          <lucide-icon name="arrow-left" [size]="14" aria-hidden="true"></lucide-icon>
+          Volver a restaurantes
+        </a>
+        <h1>{{ restaurant()?.name || 'Cargando...' }}</h1>
+        <p class="sub">
+          @if (restaurant()?.address) {
+            {{ restaurant()?.address }} ·
+          }
+          Elige dónde vas a sentarte antes de pedir
+        </p>
       </div>
+      <ol class="steps" aria-label="Pasos del pedido">
+        <li class="step done">
+          <span class="dot" role="img" aria-label="Completado">
+            <lucide-icon name="check" [size]="12" aria-hidden="true"></lucide-icon>
+          </span>
+          Restaurante
+        </li>
+        <li class="line" aria-hidden="true"></li>
+        <li class="step cur" aria-current="step">
+          <span class="dot" aria-hidden="true">2</span>
+          Mesa
+        </li>
+        <li class="line" aria-hidden="true"></li>
+        <li class="step">
+          <span class="dot" aria-hidden="true">3</span>
+          Carta
+        </li>
+      </ol>
+    </header>
 
-      <div class="layout">
-        <div class="main">
-          @if (mode() === 'free') {
-            <section class="card box" aria-labelledby="guests-title">
-              <h2 id="guests-title">¿Cuántos sois?</h2>
-              <p class="hint">Indica el número de comensales y te mostraremos las mesas libres con sitio para todos.</p>
-              <label for="guests" class="field-label">Comensales</label>
-              <input id="guests" type="number" class="input guests" min="1" [max]="maxGuests" inputmode="numeric"
-                     required aria-required="true" [value]="guests()" (input)="setGuests($any($event.target).value)" />
-            </section>
-          } @else {
-            <section class="card box" aria-labelledby="code-title">
-              <h2 id="code-title">Introduce tu código de reserva</h2>
-              <p class="hint">Lo encontrarás en el correo o SMS de confirmación. Te asignaremos automáticamente la mesa reservada.</p>
-              <form (submit)="validateCode($event)" novalidate>
-                <label for="reservation-code" class="field-label">Código de reserva</label>
-                <div class="field-row">
-                  <input id="reservation-code" type="text" class="input" placeholder="Ej. RT-4821" autocomplete="off"
-                         required aria-required="true" [value]="reservationCode()"
-                         [attr.aria-invalid]="codeError() ? true : null"
-                         [attr.aria-describedby]="codeError() ? 'reservation-code-error' : null"
-                         (input)="onCodeInput($any($event.target).value)" />
-                  <button type="submit" class="btn btn-primary" [disabled]="validating()">
-                    {{ validating() ? 'Validando...' : 'Validar código' }}
-                  </button>
-                </div>
-                @if (codeError()) {
-                  <p id="reservation-code-error" class="field-error" role="alert">{{ codeError() }}</p>
-                }
-              </form>
-            </section>
-          }
-
-          <ul class="legend" aria-label="Leyenda de estados de las mesas">
-            <li><span class="swatch" data-state="libre"></span>Libre</li>
-            <li><span class="swatch" data-state="reservada"></span>Reservada</li>
-            <li><span class="swatch" data-state="ocupada"></span>Ocupada</li>
-            <li><span class="swatch" data-state="mine"></span>Tu mesa</li>
-          </ul>
-
-          <section class="card box" aria-labelledby="plan-title">
-            <div class="plan-head">
-              <h2 id="plan-title">Mesas del restaurante</h2>
-              @if (!loading() && !loadError()) {
-                <span class="count">{{ tablesSummary() }}</span>
-              }
-            </div>
-            @if (loading()) {
-              <div class="spinner"></div>
-            } @else if (loadError()) {
-              <div class="alert-error" role="alert">{{ loadError() }}</div>
-            } @else if (tables().length === 0) {
-              <p class="hint empty">Este restaurante todavía no tiene mesas.</p>
-            } @else {
-              <ul class="plan">
-                @for (table of tables(); track table.id) {
-                  <li class="cell" [attr.data-state]="tableState(table)" [class.off]="isDimmed(table)">
-                    <span class="seats" aria-hidden="true">
-                      @for (seat of seatRange(table.capacity, 'top'); track $index) { <i></i> }
-                    </span>
-                    <button type="button" class="table" [style.width.px]="tableWidth(table)"
-                            [disabled]="!isSelectable(table)" [attr.aria-pressed]="isSelectable(table) ? isSelected(table) : null"
-                            [attr.aria-label]="tableLabel(table)" [attr.title]="table.description"
-                            (click)="selectTable(table)">
-                      <span class="num">M{{ table.number }}</span>
-                      <span class="cap">
-                        <lucide-icon name="user-round" [size]="10" aria-hidden="true"></lucide-icon>{{ table.capacity }}
-                      </span>
-                    </button>
-                    <span class="seats" aria-hidden="true">
-                      @for (seat of seatRange(table.capacity, 'bottom'); track $index) { <i></i> }
-                    </span>
-                    <span class="state" aria-hidden="true">{{ stateLabel(table) }}</span>
-                  </li>
-                }
-              </ul>
-            }
-          </section>
-        </div>
-
-        <aside class="card box side" aria-labelledby="mine-title">
-          <h2 id="mine-title">Tu mesa</h2>
-          @if (selectedTable(); as table) {
-            <div class="mine filled" aria-live="polite">
-              <lucide-icon name="armchair" [size]="20" aria-hidden="true"></lucide-icon>
-              <p class="mine-num">Mesa {{ table.number }}</p>
-              <p>
-                {{ table.capacity }} {{ table.capacity === 1 ? 'persona' : 'personas' }}@if (table.description) { · {{ table.description }}}
-              </p>
-            </div>
-          } @else {
-            <div class="mine" aria-live="polite">
-              <lucide-icon name="armchair" [size]="20" aria-hidden="true"></lucide-icon>
-              <p>
-                {{ mode() === 'free'
-                  ? 'Elige una mesa libre en el plano para continuar.'
-                  : 'Valida tu código y te asignaremos la mesa reservada.' }}
-              </p>
-            </div>
-          }
-          @if (submitError()) {
-            <p class="field-error" role="alert">{{ submitError() }}</p>
-          }
-          <button type="button" class="btn btn-primary continue" [disabled]="!selectedTable() || submitting()" (click)="continue()">
-            {{ submitting() ? 'Asignando mesa...' : 'Continuar a la carta' }}
-          </button>
-          @if (previousTableNumber() !== null) {
-            <p class="note">
-              Ya tienes la Mesa {{ previousTableNumber() }} en este restaurante.
-              <a [routerLink]="['/restaurants', restaurantId()]">Ir a la carta</a>
-            </p>
-          }
-        </aside>
-      </div>
+    <div class="seg" role="group" aria-label="Cómo quieres elegir mesa">
+      <button type="button" [attr.aria-pressed]="mode() === 'free'" (click)="setMode('free')">
+        <lucide-icon name="armchair" [size]="16" aria-hidden="true"></lucide-icon>
+        Elegir una mesa libre
+      </button>
+      <button type="button" [attr.aria-pressed]="mode() === 'reservation'" (click)="setMode('reservation')">
+        <lucide-icon name="calendar-check" [size]="16" aria-hidden="true"></lucide-icon>
+        Tengo una reserva
+      </button>
     </div>
-  `
+
+    <div class="layout">
+      <div class="main">
+        @if (mode() === 'free') {
+          <section class="card" aria-labelledby="guests-title">
+            <h2 id="guests-title">¿Cuántos sois?</h2>
+            <p class="hint">Indica el número de comensales y te mostraremos las mesas libres con sitio para todos.</p>
+            <label for="guests">Comensales</label>
+            <input id="guests" type="number" class="form-control guests" min="1" [max]="maxGuests" inputmode="numeric"
+                   required aria-required="true" [value]="guests()" (input)="setGuests($any($event.target).value)" />
+          </section>
+        } @else {
+          <section class="card" aria-labelledby="code-title">
+            <h2 id="code-title">Introduce tu código de reserva</h2>
+            <p class="hint">Lo encontrarás en el correo o SMS de confirmación. Te asignaremos automáticamente la mesa reservada.</p>
+            <form (submit)="validateCode($event)" novalidate>
+              <label for="reservation-code">Código de reserva</label>
+              <div class="row">
+                <input id="reservation-code" type="text" class="form-control" placeholder="Ej. RT-4821" autocomplete="off"
+                       required aria-required="true" [value]="reservationCode()"
+                       [attr.aria-invalid]="codeError() ? true : null"
+                       [attr.aria-describedby]="codeError() ? 'reservation-code-error' : null"
+                       (input)="onCodeInput($any($event.target).value)" />
+                <button type="submit" class="btn btn-primary" [disabled]="validating()">
+                  {{ validating() ? 'Validando...' : 'Validar código' }}
+                </button>
+              </div>
+              @if (codeError()) {
+                <p id="reservation-code-error" class="err" role="alert">{{ codeError() }}</p>
+              }
+            </form>
+          </section>
+        }
+
+        <ul class="legend" aria-label="Leyenda de estados de las mesas">
+          <li><span data-state="libre"></span>Libre</li>
+          <li><span data-state="reservada"></span>Reservada</li>
+          <li><span data-state="ocupada"></span>Ocupada</li>
+          <li><span data-state="mine"></span>Tu mesa</li>
+        </ul>
+
+        <section class="card" aria-labelledby="plan-title">
+          <div class="head">
+            <h2 id="plan-title">Mesas del restaurante</h2>
+            @if (!loading() && !loadError()) {
+              <span class="count">{{ tablesSummary() }}</span>
+            }
+          </div>
+          @if (loading()) {
+            <div class="spinner"></div>
+          } @else if (loadError()) {
+            <div class="alert-error" role="alert">{{ loadError() }}</div>
+          } @else if (tables().length === 0) {
+            <p class="empty-state">Este restaurante todavía no tiene mesas.</p>
+          } @else {
+            <ul class="plan">
+              @for (table of tables(); track table.id) {
+                <li [attr.data-state]="tableState(table)" [class.off]="isDimmed(table)">
+                  <span class="seats" aria-hidden="true">
+                    @for (seat of seatRange(table.capacity, 'top'); track $index) { <i></i> }
+                  </span>
+                  <button type="button" class="table" [style.width.px]="tableWidth(table)"
+                          [disabled]="!isSelectable(table)" [attr.aria-pressed]="isSelectable(table) ? isSelected(table) : null"
+                          [attr.aria-label]="tableLabel(table)" [attr.title]="table.description"
+                          (click)="selectTable(table)">
+                    <span class="num">M{{ table.number }}</span>
+                    <span class="cap">
+                      <lucide-icon name="user-round" [size]="10" aria-hidden="true"></lucide-icon>{{ table.capacity }}
+                    </span>
+                  </button>
+                  <span class="seats" aria-hidden="true">
+                    @for (seat of seatRange(table.capacity, 'bottom'); track $index) { <i></i> }
+                  </span>
+                  <span class="state" aria-hidden="true">{{ stateLabel(table) }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+
+      <aside class="card side" aria-labelledby="mine-title">
+        <h2 id="mine-title">Tu mesa</h2>
+        @if (selectedTable(); as table) {
+          <div class="mine filled" aria-live="polite">
+            <lucide-icon name="armchair" [size]="20" aria-hidden="true"></lucide-icon>
+            <p class="big">Mesa {{ table.number }}</p>
+            <p>
+              {{ table.capacity }} {{ table.capacity === 1 ? 'persona' : 'personas' }}@if (table.description) { · {{ table.description }}}
+            </p>
+          </div>
+        } @else {
+          <div class="mine" aria-live="polite">
+            <lucide-icon name="armchair" [size]="20" aria-hidden="true"></lucide-icon>
+            <p>
+              {{ mode() === 'free'
+                ? 'Elige una mesa libre en el plano para continuar.'
+                : 'Valida tu código y te asignaremos la mesa reservada.' }}
+            </p>
+          </div>
+        }
+        @if (submitError()) {
+          <p class="err" role="alert">{{ submitError() }}</p>
+        }
+        <button type="button" class="btn btn-primary go" [disabled]="!selectedTable() || submitting()" (click)="continue()">
+          {{ submitting() ? 'Asignando mesa...' : 'Continuar a la carta' }}
+        </button>
+        @if (previousTableNumber() !== null) {
+          <p class="note">
+            Ya tienes la Mesa {{ previousTableNumber() }} en este restaurante.
+            <a [routerLink]="['/restaurants', restaurantId()]">Ir a la carta</a>
+          </p>
+        }
+      </aside>
+    </div>
+  `,
+  styles: [`
+    :host { --amber: #fbbf24; display: block; max-width: 1280px; margin: 0 auto }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px }
+    .back { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-secondary); margin-bottom: 12px }
+    h1 { font-size: 24px; font-weight: 700 }
+    h2 { font-size: 15px; font-weight: 600 }
+    .sub, .hint { color: var(--text-secondary); margin-top: 4px }
+    .count, .note { color: var(--text-secondary); font-size: 13px }
+    .steps, .step { display: flex; align-items: center; gap: 8px; list-style: none; font-size: 13px; color: var(--text-secondary) }
+    .dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-color); font-size: 11px }
+    .done .dot { border: 0; background: var(--green-glow); color: var(--green-light) }
+    .cur { color: var(--text-primary); font-weight: 600 }
+    .cur .dot { border: 0; background: var(--green-medium); color: var(--bg-primary) }
+    .line { width: 24px; height: 1px; background: var(--border-color) }
+    .seg { display: inline-flex; gap: 4px; padding: 4px; margin: 20px 0; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--bg-secondary) }
+    .seg button { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--radius-sm); background: none; color: var(--text-secondary) }
+    .seg [aria-pressed=true] { background: var(--bg-hover); color: var(--text-primary); font-weight: 600 }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 342px; gap: 24px; align-items: start }
+    .main { display: grid; gap: 20px }
+    .card { padding: 20px }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 8px }
+    .row { display: flex; gap: 10px }
+    .form-control { flex: 1; min-width: 0; height: 48px; background: var(--bg-secondary) }
+    .guests { width: 120px }
+    .row .btn { padding: 0 24px; font-weight: 600 }
+    .err { color: var(--red); font-size: 13px; margin-top: 8px }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; font-size: 13px }
+    .legend li { display: flex; align-items: center; gap: 8px }
+    [data-state=libre] { --c: var(--green-light); --bg: #4ade801a }
+    [data-state=reservada] { --c: var(--amber); --bg: #fbbf241a; --t: var(--amber); --b: dashed }
+    [data-state=ocupada] { --c: #3a3f52; --bg: var(--bg-hover); --t: var(--text-secondary); --l: var(--t) }
+    [data-state=mine] { --c: var(--green-medium); --bg: var(--c); --t: var(--bg-primary); --l: var(--green-light) }
+    .legend span, .table { border: 2px var(--b, solid) var(--c); background: var(--bg); border-radius: var(--radius-sm) }
+    .legend span { width: 20px; height: 16px; border-radius: 4px }
+    .plan { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 0; margin-top: 16px }
+    .plan li { display: flex; flex-direction: column; align-items: center }
+    .off { opacity: .35 }
+    .seats { display: flex; gap: 7px; height: 5px; margin: 6px 0 }
+    .seats i { width: 15px; border-radius: 3px; background: var(--c) }
+    .table { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 54px; max-width: 100%; color: var(--t, var(--text-primary)); font-size: 11px }
+    .table:disabled { cursor: default }
+    .table:enabled:hover { box-shadow: 0 0 0 4px var(--green-glow) }
+    .num { font-size: 15px; font-weight: 700 }
+    .cap { display: flex; align-items: center; gap: 3px }
+    .state { font-size: 11px; font-weight: 700; color: var(--l, var(--c)) }
+    .side { position: sticky; top: 84px }
+    .mine { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 16px 0 14px; padding: 24px 20px; border: 1px dashed var(--border-color); border-radius: var(--radius); text-align: center; color: var(--text-secondary) }
+    .mine lucide-icon { color: var(--green-light) }
+    .filled { border: 1px solid var(--green-medium); background: var(--green-glow); color: var(--text-primary) }
+    .big { font-size: 18px; font-weight: 700 }
+    .go { width: 100%; justify-content: center; height: 46px; font-weight: 600 }
+    .go:disabled { background: var(--bg-hover); color: var(--text-muted); cursor: not-allowed }
+    .note { margin-top: 12px; text-align: center }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr } .side { position: static } }
+    @media (max-width: 560px) { .plan { grid-template-columns: 1fr 1fr } .row { flex-direction: column } }
+  `]
 })
 export class TableSelectionComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
