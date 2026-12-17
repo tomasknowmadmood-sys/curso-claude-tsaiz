@@ -1,11 +1,12 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core'
-import { ActivatedRoute, RouterLink } from '@angular/router'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { DecimalPipe } from '@angular/common'
 import { LucideAngularModule } from 'lucide-angular'
 import { DishService } from '../../core/services/dish.service'
 import { RestaurantService } from '../../core/services/restaurant.service'
 import { CartStore, Dish } from '../../core/store/cart.store'
 import { Restaurant } from '../../core/models/restaurant.model'
+import { TableSelectionStore } from '../../core/store/table-selection.store'
 
 @Component({
   selector: 'app-restaurant-menu',
@@ -16,7 +17,15 @@ import { Restaurant } from '../../core/models/restaurant.model'
       <div class="page-header">
         <div>
           <a routerLink="/restaurants" class="back-link">← Volver a restaurantes</a>
-          <h1>{{ restaurant()?.name || 'Cargando...' }}</h1>
+          <div class="title-row">
+            <h1>{{ restaurant()?.name || 'Cargando...' }}</h1>
+            @if (tableNumber(); as number) {
+              <span class="badge table-badge">
+                <lucide-icon name="armchair" [size]="14" aria-hidden="true"></lucide-icon>
+                Mesa {{ number }}
+              </span>
+            }
+          </div>
         </div>
       </div>
 
@@ -93,6 +102,16 @@ import { Restaurant } from '../../core/models/restaurant.model'
       color: var(--text-muted);
       margin-bottom: 8px;
       display: inline-block;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .table-badge {
+      gap: 6px;
+      font-size: 13px;
     }
     .menu-layout {
       display: grid;
@@ -211,6 +230,8 @@ export class RestaurantMenuComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private readonly dishService = inject(DishService)
   private readonly restaurantService = inject(RestaurantService)
+  private readonly router = inject(Router)
+  private readonly tableSelection = inject(TableSelectionStore)
   readonly cartStore = inject(CartStore)
 
   readonly restaurant = signal<Restaurant | null>(null)
@@ -218,6 +239,11 @@ export class RestaurantMenuComponent implements OnInit {
   readonly loading = signal(true)
   readonly error = signal<string | null>(null)
   private quantities = signal<Record<string, number>>({})
+
+  readonly tableNumber = computed(() => {
+    const selection = this.tableSelection.selection()
+    return selection && selection.restaurantId === this.route.snapshot.paramMap.get('id') ? selection.tableNumber : null
+  })
 
   readonly categories = computed(() => {
     const cats = [...new Set(this.dishes().map(d => d.category))]
@@ -234,6 +260,10 @@ export class RestaurantMenuComponent implements OnInit {
 
   ngOnInit(): void {
     const restaurantId = this.route.snapshot.paramMap.get('id')!
+    if (!this.tableSelection.hasTableFor(restaurantId)) {
+      this.router.navigate(['/restaurants', restaurantId, 'table'], { replaceUrl: true })
+      return
+    }
     this.loadData(restaurantId)
   }
 

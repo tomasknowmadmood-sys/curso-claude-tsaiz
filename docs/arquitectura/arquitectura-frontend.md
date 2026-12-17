@@ -52,16 +52,24 @@ src/app/
 ├── app.routes.ts
 ├── core/
 │   ├── layout/            → shell.component.ts
-│   ├── models/            → dish, order, restaurant
-│   ├── services/          → dish, order, restaurant
-│   └── store/             → cart.store.ts
+│   ├── models/            → dish, order, restaurant, table
+│   ├── services/          → dish, order, restaurant, table
+│   └── store/             → cart.store.ts, table-selection.store.ts
 └── features/
     ├── cart/cart.component.ts
     ├── menu/restaurant-menu.component.ts
     ├── orders/my-orders.component.ts
     ├── orders/order-detail.component.ts
-    └── restaurants/restaurant-list.component.ts
+    ├── restaurants/restaurant-list.component.ts
+    └── tables/table-selection.component.ts
 ```
+
+El flujo del cliente es **restaurante → mesa → carta**: las tarjetas del listado llevan a `restaurants/:id/table` (selección de mesa) y la carta (`restaurants/:id`) redirige a la selección si aún no hay mesa para ese restaurante.
+
+### Feature `tables` en `web-admin` y `web-empleados`
+
+- `web-admin`: `features/tables/` con CRUD de mesas dentro de cada restaurante (`restaurants/:restaurantId/tables`), siguiendo el patrón de `ingredients`. Muestra el código de reserva de las mesas reservadas y deshabilita el borrado de las ocupadas.
+- `web-empleados`: `features/tables/` con la pantalla "Mesas" (ruta `mesas`, visible para `camarero` y `manager`). Su `TableStore` hace polling cada 30 s como `OrderStore`, y la página cruza `Order.tableId` con `Table.id` para mostrar los pedidos activos de cada mesa ocupada.
 
 Ninguna de las tres aplicaciones tiene carpeta `shared/` propia: lo compartido vive en `@resttek/web-shared`.
 
@@ -106,17 +114,21 @@ export class DishStore {
 
 Caso particular en `web-empleados`:
 
-- `OrderStore` añade **polling cada 30 s** con `startPolling()` / `stopPolling()`, ya que la API no tiene websockets.
+- `OrderStore` y `TableStore` añaden **polling cada 30 s** con `startPolling()` / `stopPolling()`, ya que la API no tiene websockets.
 
 ### `web-clientes`: el patrón Store casi no se usa
 
-En `web-clientes` el patrón Store **no es la norma**: el único store real es `CartStore`, y es puramente local (sin HTTP) — vacía el carrito si añades un plato de otro restaurante, pero no envuelve ninguna llamada a la API.
+En `web-clientes` el patrón Store **no es la norma**: solo hay dos stores y ambos son puramente locales (sin HTTP):
+
+- `CartStore` — vacía el carrito si añades un plato de otro restaurante, pero no envuelve ninguna llamada a la API.
+- `TableSelectionStore` — guarda la mesa asignada (`restaurantId`, `tableId`, `tableNumber`) en `sessionStorage`. Va aparte del carrito porque `CartStore.clear()` se ejecuta al confirmar un pedido y la mesa debe conservarse para seguir pidiendo.
 
 Para todo lo demás (restaurantes, carta/platos, confirmación y consulta de pedidos) los componentes de `features/` inyectan el `*Service` correspondiente directamente y llaman a sus métodos con `.subscribe({ next, error })`, sin pasar por ningún store ni por `firstValueFrom`:
 
 - `restaurant-list.component.ts` → `RestaurantService.getAll()`
 - `restaurant-menu.component.ts` → `RestaurantService.getById()` y `DishService.getByRestaurant()`
-- `cart.component.ts` (`confirmOrder()`) → `OrderService.createOrder()`
+- `table-selection.component.ts` → `RestaurantService.getById()` y `TableService` (`getAll`, `getByReservationCode`, `occupy`, `claimReservation`)
+- `cart.component.ts` (`confirmOrder()`) → `OrderService.createOrder()`, con el `tableId` de la mesa asignada
 - `my-orders.component.ts` → `OrderService.getMyOrders()`, con **polling cada 10 s** mediante `setInterval`/`clearInterval` en el propio componente
 - `order-detail.component.ts` → `OrderService.getOrderById()`, con **polling cada 5 s**, también con `setInterval`/`clearInterval` en el propio componente
 
@@ -350,6 +362,9 @@ export class ShellComponent {
         this.userRole() === 'camarero' || this.userRole() === 'manager'
     )
     readonly canSeeSalon = computed(() =>
+        this.userRole() === 'camarero' || this.userRole() === 'manager'
+    )
+    readonly canSeeMesas = computed(() =>
         this.userRole() === 'camarero' || this.userRole() === 'manager'
     )
 

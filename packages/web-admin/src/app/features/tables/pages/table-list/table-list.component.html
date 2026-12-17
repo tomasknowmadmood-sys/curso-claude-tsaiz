@@ -1,0 +1,88 @@
+<div class="fade-in">
+  <div class="page-header">
+    <h1>Mesas</h1>
+    <a [routerLink]="['new']" class="btn btn-primary">
+      <lucide-icon name="plus" [size]="16" aria-hidden="true"></lucide-icon>
+      Nueva mesa
+    </a>
+  </div>
+
+  @if (deleteError()) {
+    <div class="alert-error" role="alert">{{ deleteError() }}</div>
+  }
+
+  @if (store.loading()) {
+    <div class="spinner"></div>
+  } @else if (store.error()) {
+    <div class="alert-error" role="alert">{{ store.error() }}</div>
+  } @else if (store.tables().length === 0) {
+    <div class="empty-state card">
+      <lucide-icon name="armchair" [size]="40" aria-hidden="true"></lucide-icon>
+      <p>No hay mesas para este restaurante</p>
+    </div>
+  } @else {
+    <div class="card table-container">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Número</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Capacidad</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Código de reserva</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of store.tables(); track t.id) {
+            <tr>
+              <td class="table-number">M{{ t.number }}</td>
+              <td>
+                @if (t.description) {
+                  {{ t.description }}
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+              <td>{{ t.capacity }} {{ t.capacity === 1 ? 'persona' : 'personas' }}</td>
+              <td>
+                <span [class]="'badge status-badge status-' + t.status">
+                  {{ getStatusLabel(t.status) }}
+                </span>
+              </td>
+              <td>
+                @if (t.status === 'reservada' && t.reservationCode) {
+                  <code class="reservation-code">{{ t.reservationCode }}</code>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+              <td>
+                <div class="actions">
+                  <a
+                    [routerLink]="[t.id, 'edit']"
+                    class="btn btn-secondary btn-sm"
+                    [attr.aria-label]="'Editar mesa ' + t.number"
+                  >
+                    <lucide-icon name="edit" [size]="14" aria-hidden="true"></lucide-icon>
+                  </a>
+                  <span class="delete-wrapper" [attr.title]="isOccupied(t) ? occupiedDeleteWarning : null">
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      [disabled]="isOccupied(t)"
+                      [attr.aria-label]="isOccupied(t) ? 'Borrar mesa ' + t.number + ': ' + occupiedDeleteWarning : 'Borrar mesa ' + t.number"
+                      (click)="onDelete(t)"
+                    >
+                      <lucide-icon name="trash-2" [size]="14" aria-hidden="true"></lucide-icon>
+                    </button>
+                  </span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
