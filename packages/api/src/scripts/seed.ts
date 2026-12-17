@@ -9,6 +9,48 @@ const seed = async () => {
         await dbConfig.initialize()
         console.log('Database initialized.')
 
+        await dbConfig.run(`
+            INSERT OR IGNORE INTO restaurants (id, name, address, email, phone, owner_first_name, owner_last_name, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `, ['rest-1', 'Restaurante El Gourmet', 'Calle Mayor 10, Madrid', 'info@gourmet.com', '912345678', 'Carlos', 'García', new Date().toISOString(), new Date().toISOString()])
+
+        await dbConfig.run(`
+            INSERT OR IGNORE INTO restaurants (id, name, address, email, phone, owner_first_name, owner_last_name, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `, ['rest-2', 'Pizzería Napoli', 'Avenida del Sol 25, Barcelona', 'info@napoli.com', '934567890', 'Marco', 'Rossi', new Date().toISOString(), new Date().toISOString()])
+
+        console.log('Restaurants created.')
+
+        const rest1Capacities = [2, 2, 4, 4, 6, 2, 4, 8, 2, 3, 4, 6, 1, 1, 1, 3]
+        const rest1Occupied = [2, 8, 11, 14]
+        const rest1Reserved: Record<number, string> = { 4: 'RT-4821', 7: 'RT-4822', 12: 'RT-4823' }
+
+        const tables = [
+            ...rest1Capacities.map((capacity, index) => {
+                const number = index + 1
+                const reservationCode = rest1Reserved[number] ?? null
+                const status = reservationCode ? 'reservada' : rest1Occupied.includes(number) ? 'ocupada' : 'libre'
+                return { id: `rest-1-table-${number}`, restaurantId: 'rest-1', number, capacity, status, reservationCode }
+            }),
+            ...[2, 4, 4, 6].map((capacity, index) => ({
+                id: `rest-2-table-${index + 1}`,
+                restaurantId: 'rest-2',
+                number: index + 1,
+                capacity,
+                status: 'libre',
+                reservationCode: null
+            }))
+        ]
+
+        for (const table of tables) {
+            await dbConfig.run(`
+                INSERT OR IGNORE INTO tables (id, restaurant_id, number, description, capacity, status, reservation_code, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `, [table.id, table.restaurantId, table.number, null, table.capacity, table.status, table.reservationCode, new Date().toISOString(), new Date().toISOString()])
+        }
+
+        console.log('Tables created: 16 in rest-1, 4 in rest-2.')
+
         const authService = new BcryptAuthService()
         const employeeRepo = new SqliteEmployeeRepository(dbConfig)
 
@@ -58,18 +100,6 @@ const seed = async () => {
                 console.log(`${emp.role} already exists: ${emp.email}`)
             }
         }
-
-        await dbConfig.run(`
-            INSERT OR IGNORE INTO restaurants (id, name, address, email, phone, owner_first_name, owner_last_name, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `, ['rest-1', 'Restaurante El Gourmet', 'Calle Mayor 10, Madrid', 'info@gourmet.com', '912345678', 'Carlos', 'García', new Date().toISOString(), new Date().toISOString()])
-
-        await dbConfig.run(`
-            INSERT OR IGNORE INTO restaurants (id, name, address, email, phone, owner_first_name, owner_last_name, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `, ['rest-2', 'Pizzería Napoli', 'Avenida del Sol 25, Barcelona', 'info@napoli.com', '934567890', 'Marco', 'Rossi', new Date().toISOString(), new Date().toISOString()])
-
-        console.log('Restaurants created.')
 
         const ingredientsRest1 = [
             { id: randomUUID(), name: 'Tomate', unit: 'kg' },
