@@ -1,3 +1,109 @@
 <div class="page-header">
   <h1>Mesas</h1>
+  @if (tableStore.tables().length > 0) {
+    <span class="tables-counter">
+      {{ tableStore.tables().length }} mesas · {{ freeCount() }} libres
+    </span>
+  }
 </div>
+
+@if (tableStore.loading() && tableStore.tables().length === 0) {
+  <div class="spinner" role="status" aria-label="Cargando mesas"></div>
+}
+
+@if (tableStore.error()) {
+  <div class="alert-error" role="alert">{{ tableStore.error() }}</div>
+}
+
+@if (orderStore.error()) {
+  <div class="alert-error" role="alert">{{ orderStore.error() }}</div>
+}
+
+@if (!tableStore.loading() || tableStore.tables().length > 0) {
+  @if (tablesWithOrders().length === 0) {
+    <div class="empty-state">
+      <p>Este restaurante no tiene mesas</p>
+    </div>
+  } @else {
+    <ul class="legend" aria-label="Leyenda de estados">
+      @for (status of statuses; track status.value) {
+        <li class="legend-item">
+          <span class="legend-swatch status-{{ status.value }}" aria-hidden="true"></span>
+          {{ status.label }}
+        </li>
+      }
+    </ul>
+
+    <div class="tables-grid">
+      @for (entry of tablesWithOrders(); track entry.table.id) {
+        <article
+          class="table-card status-{{ entry.table.status }}"
+          [attr.aria-label]="'Mesa ' + entry.table.number + ', ' + statusLabel(entry.table.status)">
+          <header class="table-header">
+            <div class="table-title">
+              <span class="table-number">M{{ entry.table.number }}</span>
+              <span class="table-capacity" [attr.aria-label]="entry.table.capacity + ' comensales'">
+                <lucide-icon name="users" [size]="14" aria-hidden="true"></lucide-icon>
+                {{ entry.table.capacity }}
+              </span>
+            </div>
+            <span class="status-label status-label-{{ entry.table.status }}">
+              {{ statusLabel(entry.table.status) }}
+            </span>
+          </header>
+
+          @if (entry.table.description) {
+            <p class="table-description">{{ entry.table.description }}</p>
+          }
+
+          @if (entry.table.status === 'reservada' && entry.table.reservationCode) {
+            <div class="reservation-code">
+              <span class="reservation-code-label">Código de reserva</span>
+              <span class="reservation-code-value">{{ entry.table.reservationCode }}</span>
+            </div>
+          }
+
+          <div class="status-control">
+            <label class="status-control-label" [for]="'table-status-' + entry.table.id">Estado</label>
+            <select
+              class="form-control"
+              [id]="'table-status-' + entry.table.id"
+              [value]="entry.table.status"
+              (change)="changeStatus(entry.table, $any($event.target).value)">
+              @for (status of statuses; track status.value) {
+                <option [value]="status.value" [selected]="status.value === entry.table.status">
+                  {{ status.label }}
+                </option>
+              }
+            </select>
+          </div>
+
+          @if (entry.table.status === 'ocupada') {
+            <div class="table-orders">
+              @if (entry.orders.length === 0) {
+                <p class="no-orders">Sin pedidos activos</p>
+              } @else {
+                @for (order of entry.orders; track order.id) {
+                  <div class="table-order">
+                    <span class="order-id">Pedido #{{ order.id.substring(0, 8) }}</span>
+                    <ul class="order-items">
+                      @for (item of order.items; track item.id) {
+                        <li class="order-item">
+                          <span class="item-info">
+                            <span class="item-quantity">{{ item.quantity }}x</span>
+                            <span class="item-name">{{ item.dishName || 'Producto' }}</span>
+                          </span>
+                          <span [class]="getStatusClass(item.status)">{{ item.status }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+}

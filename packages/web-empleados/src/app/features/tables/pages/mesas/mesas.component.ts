@@ -1,4 +1,5 @@
 import { Component, inject, computed, OnInit, OnDestroy } from '@angular/core';
+import { LucideAngularModule } from 'lucide-angular';
 import { AuthStore } from '@resttek/web-shared';
 import { TableStore } from '../../store/table.store';
 import { OrderStore } from '../../../orders/store/order.store';
@@ -13,6 +14,7 @@ export interface TableWithOrders {
 @Component({
   selector: 'app-mesas',
   standalone: true,
+  imports: [LucideAngularModule],
   templateUrl: './mesas.component.html',
   styleUrl: './mesas.component.css'
 })
