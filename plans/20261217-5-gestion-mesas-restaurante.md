@@ -192,7 +192,7 @@ Pedidos: sin cambios en la API. El cliente envía en `POST /api/v1/orders` el `i
 
 ### Integración y verificación
 
-- [ ] **T39** — Ejecutar `npm test` y los builds de `web-admin`, `web-empleados` y `web-clientes`, y comprobar que pasan
+- [x] **T39** — Ejecutar `npm test` y los builds de `web-admin`, `web-empleados` y `web-clientes`, y comprobar que pasan
 - [ ] **T40** — Tras `npm run seed`, comprobar a mano el flujo completo: alta de mesa en web-admin (`admin@resttek.com`); en web-clientes, elegir mesa libre y pedir, y canjear el código `RT-4821`; en web-empleados (`camarero1@resttek.com`) ver las mesas ocupadas con su pedido y cambiar el estado a `libre`
 
 ## Criterios de aceptación
