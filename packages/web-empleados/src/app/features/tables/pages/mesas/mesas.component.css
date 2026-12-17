@@ -1,0 +1,260 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.page-header h1 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tables-counter {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.legend {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 2px solid var(--border-color);
+  background: var(--bg-card);
+}
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.table-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius);
+  animation: fadeIn 0.3s ease;
+}
+
+/* Status colors: libre = green, reservada = amber dashed, ocupada = muted grey */
+.status-libre {
+  border-color: var(--green-light);
+}
+
+.status-reservada {
+  border-color: var(--yellow);
+  border-style: dashed;
+}
+
+.status-ocupada {
+  border-color: var(--text-muted);
+}
+
+.table-card.status-libre {
+  background: linear-gradient(var(--green-glow), var(--green-glow)), var(--bg-card);
+}
+
+.table-card.status-ocupada {
+  background: var(--bg-secondary);
+}
+
+.legend-swatch.status-libre {
+  background: var(--green-glow);
+}
+
+.legend-swatch.status-reservada {
+  background: var(--yellow-glow);
+}
+
+.legend-swatch.status-ocupada {
+  background: var(--bg-secondary);
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.table-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.table-number {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.table-card.status-ocupada .table-number {
+  color: var(--text-secondary);
+}
+
+.table-capacity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.status-label {
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 20px;
+}
+
+.status-label-libre {
+  background: var(--green-glow);
+  color: var(--green-light);
+}
+
+.status-label-reservada {
+  background: var(--yellow-glow);
+  color: var(--yellow);
+}
+
+.status-label-ocupada {
+  background: rgba(139, 146, 168, 0.1);
+  color: var(--text-secondary);
+}
+
+.table-description {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.reservation-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--yellow-glow);
+  border-radius: var(--radius-sm);
+}
+
+.reservation-code-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.reservation-code-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--yellow);
+}
+
+.status-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-control-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.status-control .form-control {
+  flex: 1;
+  padding: 6px 10px;
+}
+
+.table-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.no-orders {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.order-id {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.order-items {
+  list-style: none;
+  margin-top: 6px;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.item-info {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.item-quantity {
+  font-weight: 600;
+  color: var(--green-light);
+}
+
+.item-name {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 20px;
+  text-transform: capitalize;
+  flex-shrink: 0;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
