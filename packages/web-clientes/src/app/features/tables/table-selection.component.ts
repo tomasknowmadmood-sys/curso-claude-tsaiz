@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { HttpErrorResponse } from '@angular/common/http'
+import { LucideAngularModule } from 'lucide-angular'
 import { Observable } from 'rxjs'
 import { RestaurantService } from '../../core/services/restaurant.service'
 import { TableService } from '../../core/services/table.service'
@@ -15,9 +16,54 @@ const MAX_GUESTS = 20
 @Component({
   selector: 'app-table-selection',
   standalone: true,
-  imports: [],
+  imports: [RouterLink, LucideAngularModule],
   template: `
     <div class="container">
+      <header class="head">
+        <div>
+          <a routerLink="/restaurants" class="back-link">
+            <lucide-icon name="arrow-left" [size]="14" aria-hidden="true"></lucide-icon>
+            Volver a restaurantes
+          </a>
+          <h1>{{ restaurant()?.name || 'Cargando...' }}</h1>
+          <p class="subtitle">
+            @if (restaurant()?.address) {
+              {{ restaurant()?.address }} ·
+            }
+            Elige dónde vas a sentarte antes de pedir
+          </p>
+        </div>
+        <ol class="steps" aria-label="Pasos del pedido">
+          <li class="step done">
+            <span class="step-dot"><lucide-icon name="check" [size]="12" aria-hidden="true"></lucide-icon></span>
+            <span>Restaurante<span class="visually-hidden"> (completado)</span></span>
+          </li>
+          <li class="step-line" aria-hidden="true"></li>
+          <li class="step active" aria-current="step">
+            <span class="step-dot" aria-hidden="true">2</span>
+            <span>Mesa</span>
+          </li>
+          <li class="step-line" aria-hidden="true"></li>
+          <li class="step">
+            <span class="step-dot" aria-hidden="true">3</span>
+            <span>Carta</span>
+          </li>
+        </ol>
+      </header>
+
+      <div class="segmented" role="group" aria-label="Cómo quieres elegir mesa">
+        <button type="button" class="segment" [class.active]="mode() === 'free'"
+                [attr.aria-pressed]="mode() === 'free'" (click)="setMode('free')">
+          <lucide-icon name="armchair" [size]="16" aria-hidden="true"></lucide-icon>
+          Elegir una mesa libre
+        </button>
+        <button type="button" class="segment" [class.active]="mode() === 'reservation'"
+                [attr.aria-pressed]="mode() === 'reservation'" (click)="setMode('reservation')">
+          <lucide-icon name="calendar-check" [size]="16" aria-hidden="true"></lucide-icon>
+          Tengo una reserva
+        </button>
+      </div>
+
       @if (loading()) {
         <div class="spinner"></div>
       } @else if (loadError()) {
