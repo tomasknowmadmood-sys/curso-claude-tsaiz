@@ -162,12 +162,12 @@ Pedidos: sin cambios en la API. El cliente envía en `POST /api/v1/orders` el `i
 
 ### App: web-admin (`packages/web-admin`)
 
-- [ ] **T18** — Crear el modelo `Table`, `TableStatus`, `CreateTableDto`/`UpdateTableDto` y `TableService` HTTP (src/app/features/tables/models/table.model.ts, src/app/features/tables/services/table.service.ts)
-- [ ] **T19** — Crear `TableStore` con `loadByRestaurant`, `create`, `update`, `delete` siguiendo `IngredientStore` (src/app/features/tables/store/table.store.ts)
-- [ ] **T20** — Crear la página de listado: tabla con número, descripción, capacidad, estado (badge) y código de reserva, botones editar/borrar con confirmación (borrar deshabilitado con aviso "No se puede borrar una mesa ocupada" si está `ocupada`, y mensaje de error si la API responde 409) y "Nueva mesa" (src/app/features/tables/pages/table-list/)
-- [ ] **T21** — Crear el formulario de alta/edición con validación (número y capacidad ≥ 1, estado obligatorio) y mensajes de error de la API (src/app/features/tables/pages/table-form/)
-- [ ] **T22** — Añadir `TABLE_ROUTES`, montarlas en `restaurants/:restaurantId/tables`, enlace "Mesas" en el sidebar y tarjeta en el dashboard del restaurante (src/app/features/tables/tables.routes.ts, src/app/app.routes.ts, src/app/core/layout/shell.component.html, src/app/features/restaurants/pages/restaurant-dashboard/restaurant-dashboard.component.html)
-- [ ] **T23** — Verificar con `npm run build -w @resttek/web-admin`
+- [x] **T18** — Crear el modelo `Table`, `TableStatus`, `CreateTableDto`/`UpdateTableDto` y `TableService` HTTP (src/app/features/tables/models/table.model.ts, src/app/features/tables/services/table.service.ts)
+- [x] **T19** — Crear `TableStore` con `loadByRestaurant`, `create`, `update`, `delete` siguiendo `IngredientStore` (src/app/features/tables/store/table.store.ts)
+- [x] **T20** — Crear la página de listado: tabla con número, descripción, capacidad, estado (badge) y código de reserva, botones editar/borrar con confirmación (borrar deshabilitado con aviso "No se puede borrar una mesa ocupada" si está `ocupada`, y mensaje de error si la API responde 409) y "Nueva mesa" (src/app/features/tables/pages/table-list/)
+- [x] **T21** — Crear el formulario de alta/edición con validación (número y capacidad ≥ 1, estado obligatorio) y mensajes de error de la API (src/app/features/tables/pages/table-form/)
+- [x] **T22** — Añadir `TABLE_ROUTES`, montarlas en `restaurants/:restaurantId/tables`, enlace "Mesas" en el sidebar y tarjeta en el dashboard del restaurante (src/app/features/tables/tables.routes.ts, src/app/app.routes.ts, src/app/core/layout/shell.component.html, src/app/features/restaurants/pages/restaurant-dashboard/restaurant-dashboard.component.html)
+- [x] **T23** — Verificar con `npm run build -w @resttek/web-admin`
 
 ### App: web-empleados (`packages/web-empleados`)
 
