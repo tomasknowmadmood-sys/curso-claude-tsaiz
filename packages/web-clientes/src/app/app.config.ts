@@ -4,7 +4,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   LucideAngularModule,
   Utensils, ShoppingCart, User, LogOut, Store, ClipboardList,
-  ArrowLeft, Armchair, CalendarCheck, Check
+  ArrowLeft, Armchair, CalendarCheck, Check, UserRound
 } from 'lucide-angular'
 
 import { routes } from './app.routes';
@@ -21,7 +21,7 @@ export const appConfig: ApplicationConfig = {
     importProvidersFrom(
       LucideAngularModule.pick({
         Utensils, ShoppingCart, User, LogOut, Store, ClipboardList,
-        ArrowLeft, Armchair, CalendarCheck, Check
+        ArrowLeft, Armchair, CalendarCheck, Check, UserRound
       })
     )
   ]

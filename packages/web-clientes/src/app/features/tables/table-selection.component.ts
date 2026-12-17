@@ -7,11 +7,18 @@ import { RestaurantService } from '../../core/services/restaurant.service'
 import { TableService } from '../../core/services/table.service'
 import { TableSelectionStore } from '../../core/store/table-selection.store'
 import { Restaurant } from '../../core/models/restaurant.model'
-import { Table } from '../../core/models/table.model'
+import { Table, TableStatus } from '../../core/models/table.model'
 
 export type SelectionMode = 'free' | 'reservation'
 
 const MAX_GUESTS = 20
+const MAX_SEATS_PER_SIDE = 6
+
+const STATUS_LABELS: Record<TableStatus, string> = {
+  libre: 'Libre',
+  ocupada: 'Ocupada',
+  reservada: 'Reservada'
+}
 
 @Component({
   selector: 'app-table-selection',
@@ -64,11 +71,120 @@ const MAX_GUESTS = 20
         </button>
       </div>
 
-      @if (loading()) {
-        <div class="spinner"></div>
-      } @else if (loadError()) {
-        <div class="alert-error" role="alert">{{ loadError() }}</div>
-      }
+      <div class="layout">
+        <div class="main">
+          @if (mode() === 'free') {
+            <section class="card box" aria-labelledby="guests-title">
+              <h2 id="guests-title">¿Cuántos sois?</h2>
+              <p class="hint">Indica el número de comensales y te mostraremos las mesas libres con sitio para todos.</p>
+              <label for="guests" class="field-label">Comensales</label>
+              <input id="guests" type="number" class="input guests" min="1" [max]="maxGuests" inputmode="numeric"
+                     required aria-required="true" [value]="guests()" (input)="setGuests($any($event.target).value)" />
+            </section>
+          } @else {
+            <section class="card box" aria-labelledby="code-title">
+              <h2 id="code-title">Introduce tu código de reserva</h2>
+              <p class="hint">Lo encontrarás en el correo o SMS de confirmación. Te asignaremos automáticamente la mesa reservada.</p>
+              <form (submit)="validateCode($event)" novalidate>
+                <label for="reservation-code" class="field-label">Código de reserva</label>
+                <div class="field-row">
+                  <input id="reservation-code" type="text" class="input" placeholder="Ej. RT-4821" autocomplete="off"
+                         required aria-required="true" [value]="reservationCode()"
+                         [attr.aria-invalid]="codeError() ? true : null"
+                         [attr.aria-describedby]="codeError() ? 'reservation-code-error' : null"
+                         (input)="onCodeInput($any($event.target).value)" />
+                  <button type="submit" class="btn btn-primary" [disabled]="validating()">
+                    {{ validating() ? 'Validando...' : 'Validar código' }}
+                  </button>
+                </div>
+                @if (codeError()) {
+                  <p id="reservation-code-error" class="field-error" role="alert">{{ codeError() }}</p>
+                }
+              </form>
+            </section>
+          }
+
+          <ul class="legend" aria-label="Leyenda de estados de las mesas">
+            <li><span class="swatch" data-state="libre"></span>Libre</li>
+            <li><span class="swatch" data-state="reservada"></span>Reservada</li>
+            <li><span class="swatch" data-state="ocupada"></span>Ocupada</li>
+            <li><span class="swatch" data-state="mine"></span>Tu mesa</li>
+          </ul>
+
+          <section class="card box" aria-labelledby="plan-title">
+            <div class="plan-head">
+              <h2 id="plan-title">Mesas del restaurante</h2>
+              @if (!loading() && !loadError()) {
+                <span class="count">{{ tablesSummary() }}</span>
+              }
+            </div>
+            @if (loading()) {
+              <div class="spinner"></div>
+            } @else if (loadError()) {
+              <div class="alert-error" role="alert">{{ loadError() }}</div>
+            } @else if (tables().length === 0) {
+              <p class="hint empty">Este restaurante todavía no tiene mesas.</p>
+            } @else {
+              <ul class="plan">
+                @for (table of tables(); track table.id) {
+                  <li class="cell" [attr.data-state]="tableState(table)" [class.off]="isDimmed(table)">
+                    <span class="seats" aria-hidden="true">
+                      @for (seat of seatRange(table.capacity, 'top'); track $index) { <i></i> }
+                    </span>
+                    <button type="button" class="table" [style.width.px]="tableWidth(table)"
+                            [disabled]="!isSelectable(table)" [attr.aria-pressed]="isSelectable(table) ? isSelected(table) : null"
+                            [attr.aria-label]="tableLabel(table)" [attr.title]="table.description"
+                            (click)="selectTable(table)">
+                      <span class="num">M{{ table.number }}</span>
+                      <span class="cap">
+                        <lucide-icon name="user-round" [size]="10" aria-hidden="true"></lucide-icon>{{ table.capacity }}
+                      </span>
+                    </button>
+                    <span class="seats" aria-hidden="true">
+                      @for (seat of seatRange(table.capacity, 'bottom'); track $index) { <i></i> }
+                    </span>
+                    <span class="state" aria-hidden="true">{{ stateLabel(table) }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+
+        <aside class="card box side" aria-labelledby="mine-title">
+          <h2 id="mine-title">Tu mesa</h2>
+          @if (selectedTable(); as table) {
+            <div class="mine filled" aria-live="polite">
+              <lucide-icon name="armchair" [size]="20" aria-hidden="true"></lucide-icon>
+              <p class="mine-num">Mesa {{ table.number }}</p>
+              <p>
+                {{ table.capacity }} {{ table.capacity === 1 ? 'persona' : 'personas' }}@if (table.description) { · {{ table.description }}}
+              </p>
+            </div>
+          } @else {
+            <div class="mine" aria-live="polite">
+              <lucide-icon name="armchair" [size]="20" aria-hidden="true"></lucide-icon>
+              <p>
+                {{ mode() === 'free'
+                  ? 'Elige una mesa libre en el plano para continuar.'
+                  : 'Valida tu código y te asignaremos la mesa reservada.' }}
+              </p>
+            </div>
+          }
+          @if (submitError()) {
+            <p class="field-error" role="alert">{{ submitError() }}</p>
+          }
+          <button type="button" class="btn btn-primary continue" [disabled]="!selectedTable() || submitting()" (click)="continue()">
+            {{ submitting() ? 'Asignando mesa...' : 'Continuar a la carta' }}
+          </button>
+          @if (previousTableNumber() !== null) {
+            <p class="note">
+              Ya tienes la Mesa {{ previousTableNumber() }} en este restaurante.
+              <a [routerLink]="['/restaurants', restaurantId()]">Ir a la carta</a>
+            </p>
+          }
+        </aside>
+      </div>
     </div>
   `
 })
@@ -137,6 +253,33 @@ export class TableSelectionComponent implements OnInit {
 
   isSelected(table: Table): boolean {
     return this.selectedTable()?.id === table.id
+  }
+
+  tableState(table: Table): TableStatus | 'mine' {
+    return this.isSelected(table) ? 'mine' : table.status
+  }
+
+  isDimmed(table: Table): boolean {
+    return this.mode() === 'free' && table.status === 'libre' && table.capacity < this.guests()
+  }
+
+  stateLabel(table: Table): string {
+    return this.isSelected(table) ? 'Tu mesa' : STATUS_LABELS[table.status]
+  }
+
+  tableLabel(table: Table): string {
+    const people = `${table.capacity} ${table.capacity === 1 ? 'persona' : 'personas'}`
+    const description = table.description ? `, ${table.description}` : ''
+    return `Mesa ${table.number}, ${people}, ${this.stateLabel(table).toLowerCase()}${description}`
+  }
+
+  tableWidth(table: Table): number {
+    return Math.min(Math.max(32 + 19 * table.capacity, 54), 220)
+  }
+
+  seatRange(capacity: number, side: 'top' | 'bottom'): number[] {
+    const perSide = side === 'top' ? Math.ceil(capacity / 2) : Math.floor(capacity / 2)
+    return Array.from({ length: Math.min(perSide, MAX_SEATS_PER_SIDE) }, (_, index) => index)
   }
 
   setMode(mode: SelectionMode): void {
