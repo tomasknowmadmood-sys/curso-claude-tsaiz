@@ -1,0 +1,119 @@
+<div class="fade-in">
+  <div class="page-header">
+    <div class="header-back">
+      <a [routerLink]="listUrl" class="back-link" aria-label="Volver al listado de mesas">
+        <lucide-icon name="chevron-left" [size]="18" aria-hidden="true"></lucide-icon>
+      </a>
+      <h1>{{ pageTitle }}</h1>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert-error" role="alert">{{ error() }}</div>
+  }
+
+  <form (ngSubmit)="onSubmit()" class="card form-card" novalidate>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="number">Número de mesa <span class="required-mark" aria-hidden="true">*</span></label>
+        <input
+          #numberInput
+          id="number"
+          type="number"
+          class="form-control"
+          [(ngModel)]="form.number"
+          (ngModelChange)="clearFieldError('number')"
+          name="number"
+          min="1"
+          step="1"
+          placeholder="1"
+          required
+          aria-required="true"
+          [attr.aria-invalid]="fieldErrors().number ? 'true' : null"
+          [attr.aria-describedby]="fieldErrors().number ? 'number-error' : null"
+        />
+        @if (fieldErrors().number) {
+          <p id="number-error" class="field-error">{{ fieldErrors().number }}</p>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="capacity">Capacidad (personas) <span class="required-mark" aria-hidden="true">*</span></label>
+        <input
+          #capacityInput
+          id="capacity"
+          type="number"
+          class="form-control"
+          [(ngModel)]="form.capacity"
+          (ngModelChange)="clearFieldError('capacity')"
+          name="capacity"
+          min="1"
+          step="1"
+          required
+          aria-required="true"
+          [attr.aria-invalid]="fieldErrors().capacity ? 'true' : null"
+          [attr.aria-describedby]="fieldErrors().capacity ? 'capacity-error' : null"
+        />
+        @if (fieldErrors().capacity) {
+          <p id="capacity-error" class="field-error">{{ fieldErrors().capacity }}</p>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="status">Estado <span class="required-mark" aria-hidden="true">*</span></label>
+        <select
+          #statusSelect
+          id="status"
+          class="form-control"
+          [(ngModel)]="form.status"
+          (ngModelChange)="clearFieldError('status')"
+          name="status"
+          required
+          aria-required="true"
+          [attr.aria-invalid]="fieldErrors().status ? 'true' : null"
+          [attr.aria-describedby]="fieldErrors().status ? 'status-error status-help' : 'status-help'"
+        >
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ getStatusLabel(s) }}</option>
+          }
+        </select>
+        <p id="status-help" class="field-help">
+          Al marcarla como reservada se genera un código de reserva automáticamente.
+        </p>
+        @if (fieldErrors().status) {
+          <p id="status-error" class="field-error">{{ fieldErrors().status }}</p>
+        }
+      </div>
+
+      @if (isEditing && reservationCode()) {
+        <div class="form-group">
+          <span class="field-label">Código de reserva</span>
+          <code class="reservation-code">{{ reservationCode() }}</code>
+        </div>
+      }
+
+      <div class="form-group form-full">
+        <label for="description">Descripción (opcional)</label>
+        <textarea
+          id="description"
+          class="form-control"
+          [(ngModel)]="form.description"
+          name="description"
+          rows="3"
+          placeholder="Terraza, junto a la ventana"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a [routerLink]="listUrl" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        @if (loading()) {
+          Guardando...
+        } @else {
+          Guardar
+        }
+      </button>
+    </div>
+  </form>
+</div>
